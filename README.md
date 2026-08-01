@@ -9,7 +9,7 @@ Available as a **userscript** (Tampermonkey / Violentmonkey) or a **standalone b
 
 ## What It Does
 
-LinkedIn remembers every job you open, but its interface does not make it easy to skip the ones you have already seen. This tool scans each job card, detects whether you have viewed it or applied to it, and either removes it from your feed or paints it with a subtle color overlay.
+12:LinkedIn remembers every job you open, but its interface does not make it easy to skip the ones you have already seen. This tool scans each job card, detects whether you have viewed it, saved it, or applied to it, and either removes it from your feed or paints it with a subtle color overlay.
 
 It works with LinkedIn's single-page app routing, so detection stays accurate as you switch between search results, collections, and recommended jobs.
 

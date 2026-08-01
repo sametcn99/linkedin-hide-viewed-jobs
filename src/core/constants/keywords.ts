@@ -42,6 +42,42 @@ export const VIEWED_KEYWORDS: readonly string[] = Object.freeze([
   'देखा गया'
 ])
 
+export const SAVED_KEYWORDS: readonly string[] = Object.freeze([
+  // English
+  'Saved',
+  // Turkish
+  'Kaydedildi',
+  // Spanish
+  'Guardado',
+  // Portuguese
+  'Salvo',
+  // French
+  'Enregistré',
+  // German
+  'Gemerkt',
+  // Italian
+  'Salvato',
+  // Dutch
+  'Opgeslagen',
+  // Russian
+  'Сохранено',
+  // Polish
+  'Zapisano',
+  // Swedish
+  'Sparad',
+  // Chinese (Simplified / Traditional)
+  '已保存',
+  '已儲存',
+  // Japanese
+  '保存済み',
+  // Korean
+  '저장됨',
+  // Arabic
+  'تم الحفظ',
+  // Hindi
+  'सहेजा गया'
+])
+
 export const APPLIED_KEYWORDS: readonly string[] = Object.freeze([
   // English
   'Applied',

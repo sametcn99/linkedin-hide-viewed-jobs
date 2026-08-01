@@ -1,4 +1,4 @@
-import { APPLIED_KEYWORDS, VIEWED_KEYWORDS } from '../constants'
+import { APPLIED_KEYWORDS, SAVED_KEYWORDS, VIEWED_KEYWORDS } from '../constants'
 import type { TDetectedJobState } from '../types'
 
 /**
@@ -6,11 +6,15 @@ import type { TDetectedJobState } from '../types'
  */
 export class KeywordMatcher {
   private readonly normalizedViewedKeywords: string[]
+  private readonly normalizedSavedKeywords: string[]
   private readonly normalizedAppliedKeywords: string[]
   private normalizedCustomKeywords: string[]
 
   constructor(customKeywords: string[] = []) {
     this.normalizedViewedKeywords = VIEWED_KEYWORDS.map((kw) => this.normalize(kw)).filter(
+      (kw) => kw.length > 0
+    )
+    this.normalizedSavedKeywords = SAVED_KEYWORDS.map((kw) => this.normalize(kw)).filter(
       (kw) => kw.length > 0
     )
     this.normalizedAppliedKeywords = APPLIED_KEYWORDS.map((kw) => this.normalize(kw)).filter(
@@ -64,6 +68,10 @@ export class KeywordMatcher {
 
     if (this.containsAnyKeyword(normalized, this.normalizedAppliedKeywords)) {
       return 'applied'
+    }
+
+    if (this.containsAnyKeyword(normalized, this.normalizedSavedKeywords)) {
+      return 'viewed'
     }
 
     if (this.containsAnyKeyword(normalized, this.normalizedViewedKeywords)) {

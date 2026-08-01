@@ -1,4 +1,4 @@
-import { VIEWED_KEYWORDS } from './keywords'
+import { APPLIED_KEYWORDS, SAVED_KEYWORDS, VIEWED_KEYWORDS } from './keywords'
 
 /** Generate aria-label selectors from keywords dynamically */
 const generateAriaLabelSelectors = (keywords: readonly string[]): string[] => {
@@ -39,8 +39,8 @@ export const VIEWED_MARKER_SELECTORS: readonly string[] = Object.freeze([
   // Search Results page (new design) - viewed indicators
   'span[class*="viewed"]',
   'span[data-test-viewed-state]',
-  // Dynamically generated aria-label selectors from VIEWED_KEYWORDS
-  ...generateAriaLabelSelectors(VIEWED_KEYWORDS)
+  // Dynamically generated aria-label selectors from viewed/saved/applied keywords
+  ...generateAriaLabelSelectors([...VIEWED_KEYWORDS, ...SAVED_KEYWORDS, ...APPLIED_KEYWORDS])
 ])
 
 export const POTENTIAL_VIEWED_ANCHOR_SELECTORS: readonly string[] = Object.freeze([
