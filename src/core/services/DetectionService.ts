@@ -25,7 +25,43 @@ export class DetectionService {
     document.querySelectorAll<HTMLElement>(CARD_SELECTOR_JOINED).forEach((node) => {
       collected.push(node)
     })
+
+    // Fallback: pages like the bare `/jobs/` landing feed render each
+    // job tile as a single <a> whose only stable hook is the
+    // `componentkey` attribute on an interior <div>. When the canonical
+    // selectors returned nothing, walk each `/jobs/view/<id>` anchor to
+    // its first enclosing block-level container so those tiles still
+    // get highlighted.
+    if (collected.length === 0) {
+      document.querySelectorAll<HTMLAnchorElement>('a[href*="/jobs/view/"]').forEach((anchor) => {
+        if (!this.isInsideListCard(anchor)) return
+        const card = this.findListCardContainerForAnchor(anchor)
+        if (card && !collected.includes(card)) collected.push(card)
+      })
+    }
+
     return DetectionService.collapseToTopmostCards(collected)
+  }
+
+  /**
+   * Walk up from a `/jobs/view/<id>` anchor to the smallest block-level
+   * container that frames it, preferring a matched CARD_SELECTOR_JOINED
+   * ancestor if present. Used by the `/jobs/` landing-page fallback where
+   * the design has no stable `data-occludable-job-id` or outer `role`
+   * marker.
+   */
+  private findListCardContainerForAnchor(anchor: HTMLElement): HTMLElement | null {
+    let current: HTMLElement | null = anchor.parentElement
+    let best: HTMLElement = anchor
+    while (current) {
+      if (current.matches(CARD_SELECTOR_JOINED)) {
+        return this.findTopmostMatch(current, CARD_SELECTOR_JOINED) ?? current
+      }
+
+      best = current
+      current = current.parentElement
+    }
+    return best
   }
 
   /**
@@ -183,7 +219,7 @@ export class DetectionService {
 
   getActiveCards(cards: Iterable<HTMLElement>): Set<HTMLElement> {
     const activeCards = new Set<HTMLElement>()
-    const activeJobId = this.getPageCurrentJobId()
+    const activeJobId = this.getPageCurrentJobId() ?? this.getPagePathJobId()
 
     if (!activeJobId) {
       return activeCards
@@ -196,6 +232,18 @@ export class DetectionService {
     }
 
     return activeCards
+  }
+
+  /**
+   * Fallback active-id source: extract the numeric job id from
+   * `/jobs/view/<id>/...` paths so pages where the script is opened
+   * directly on a job URL (without `?currentJobId=`) still highlight
+   * the matching list card when one is visible.
+   */
+  private getPagePathJobId(): string | null {
+    const match = location.pathname.match(/^\/jobs\/view\/(\d+)/)
+    if (!match) return null
+    return match[1]
   }
 
   applyActiveHighlight(card: HTMLElement, isActive: boolean): void {
@@ -252,19 +300,25 @@ export class DetectionService {
 
   private getCardFromNode(node: HTMLElement): HTMLElement | null {
     const card = node.closest<HTMLElement>(CARD_SELECTOR_JOINED)
-    return card ?? null
+    if (!card) return null
+    // Walk up to the topmost matching ancestor so an interior componentkey
+    // div does not become the canonical card when a richer wrapper above
+    // already matched one of the selectors (e.g. the outer card <a> on
+    // the Jobs landing page).
+    return this.findTopmostMatch(card, CARD_SELECTOR_JOINED) ?? card
   }
 
   private getCardFromAnchor(node: HTMLElement): HTMLElement | null {
     const card = node.closest<HTMLElement>(CARD_SELECTOR_JOINED)
-    if (card) return card
+    if (card) return this.findTopmostMatch(card, CARD_SELECTOR_JOINED) ?? card
 
     const fallback = node.closest<HTMLElement>(EXTENDED_CARD_SELECTOR)
-    if (fallback) return fallback
+    if (fallback) return this.findTopmostMatch(fallback, EXTENDED_CARD_SELECTOR) ?? fallback
 
     // Search Results page (new design) - card is parent div with componentkey
     const searchResultsCard = node.closest<HTMLElement>('div[componentkey^="job-card"]')
-    if (searchResultsCard) return searchResultsCard
+    if (searchResultsCard)
+      return this.findTopmostMatch(searchResultsCard, CARD_SELECTOR_JOINED) ?? searchResultsCard
 
     // Last-resort fallback: treat the anchor itself as the card. This is
     // only safe when the anchor is genuinely inside a list-context card
@@ -291,6 +345,15 @@ export class DetectionService {
     if (node.closest('[role="button"][componentkey^="job-card-component-ref-"]')) return true
     if (node.closest('.job-card-container, .job-card-list__item, .scaffold-layout__list-item')) {
       return true
+    }
+    // Landing page (e.g. `/jobs/`) feed tiles: each tile is a plain
+    // `<a>` with a UUID componentkey and an href pointing at
+    // `/jobs/search-results/`. The right-side detail-panel title also
+    // matches that pattern, so we additionally require the closest
+    // such ancestor to live inside a real `<main>` section, which the
+    // detail panel does not.
+    if (node.closest('a[componentkey][href*="/jobs/search-results/"]')) {
+      return node.closest('main') !== null
     }
     return false
   }

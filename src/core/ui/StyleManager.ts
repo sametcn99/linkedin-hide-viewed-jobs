@@ -1,5 +1,5 @@
 import { CONFIG, DOM_IDS } from '../constants'
-import type { IHighlightSettings } from '../types'
+import { IHighlightSettings } from '../interfaces/IHighlightSettings'
 
 /**
  * Injects and manages all CSS styles for the userscript.

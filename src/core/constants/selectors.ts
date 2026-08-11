@@ -22,9 +22,15 @@ export const JOB_CARD_SELECTORS: readonly string[] = Object.freeze([
   'div.jobs-collection__list-item',
   '.jobs-collections-module__job-card',
   '.jobs-collections-module__job-card-container',
-  // Search Results page (new design)
+  // Search Results page (new design) — componentkey uses a
+  // `job-card-component-ref-<id>` prefix
   'div[componentkey^="job-card-component-ref-"]',
-  'div[role="button"][componentkey^="job-card"]'
+  'div[role="button"][componentkey^="job-card"]',
+  // Landing page (e.g. bare `/jobs/`) feed tiles — componentkey is a
+  // UUID instead of the prefixed form above. The selector is tightened
+  // to only match `<a>` tags so the right-rail navigation buttons that
+  // share the same componentkey pattern cannot be picked up as cards.
+  'a[componentkey][href*="/jobs/search-results/"]'
 ])
 
 export const VIEWED_MARKER_SELECTORS: readonly string[] = Object.freeze([

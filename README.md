@@ -1,8 +1,9 @@
 # LinkedIn Hide Viewed Jobs
 
-A privacy-first browser tool that hides or highlights the job postings you have already viewed on LinkedIn — so you can focus on what is new.
+A browser tool that hides or highlights the job postings you have already viewed on LinkedIn — so you can focus on what is new.
 
-Available as a **userscript** (Tampermonkey / Violentmonkey) or a **standalone browser extension** for Chrome and Firefox. No account. No tracking. No external requests.
+Available as a **userscript** (Tampermonkey / Violentmonkey) or a **standalone browser extension** for Chrome and Firefox.
+
 ![Userscript badge](https://raw.githubusercontent.com/sametcn99/linkedin-hide-viewed-jobs/refs/heads/master/assets/screenshots/userscript.png)
 
 ![Extension popup](https://raw.githubusercontent.com/sametcn99/linkedin-hide-viewed-jobs/refs/heads/master/assets/screenshots/extension.png)

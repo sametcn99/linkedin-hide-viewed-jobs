@@ -1,15 +1,11 @@
 import { CONFIG, DOM_IDS } from './constants'
 import { KeywordMatcher, DetectionService, RouterService } from './services'
 import { StyleManager } from './ui/StyleManager'
-import type { IBadge } from '../userscript/ui/IBadge'
+import { Badge } from '../userscript/ui/Badge'
 import type { IStorageService } from './storage'
-import type {
-  IHighlightColors,
-  IHighlightSettings,
-  TDetectedJobState,
-  TDetectionMode,
-  THighlightColorTarget
-} from './types'
+import type { IHighlightColors } from './interfaces/IHighlightColors'
+import type { IHighlightSettings } from './interfaces/IHighlightSettings'
+import type { TDetectedJobState, TDetectionMode, THighlightColorTarget } from './types'
 
 export interface AppOptions {
   showBadge?: boolean
@@ -19,7 +15,7 @@ export interface AppOptions {
    * concrete `Badge`; the extension leaves this undefined because its UI
    * lives in the popup instead.
    */
-  createBadge?: (callbacks: BadgeCallbacks) => IBadge
+  createBadge?: (callbacks: BadgeCallbacks) => Badge
 }
 
 export interface BadgeCallbacks {
@@ -113,7 +109,7 @@ export class App {
         },
         onReloadNavigationToggle: (enabled) => {
           this.reloadOnNavigationEnabled = enabled
-          this.storage.setReloadNavigation(enabled)
+          this.storage.setReloadOnNavigation(enabled)
         },
         onHighlightColorChange: (state, color) => {
           this.updateHighlightColor(state, color)
