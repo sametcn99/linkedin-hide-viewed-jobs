@@ -575,23 +575,7 @@ export class StyleManager {
         background-color: ${viewedBackground} !important;
       }
 
-      .${VIEWED_HIGHLIGHT_CLASS} .job-card-container,
-      .${VIEWED_HIGHLIGHT_CLASS}[class*="job-card"],
-      .${VIEWED_HIGHLIGHT_CLASS} > div {
-        box-shadow: inset 0 0 0 999px ${viewedBackground} !important;
-        border-radius: ${HIGHLIGHT_BORDER_RADIUS} !important;
-        background-color: ${viewedBackground} !important;
-      }
-
       .${APPLIED_HIGHLIGHT_CLASS} {
-        box-shadow: inset 0 0 0 999px ${appliedBackground} !important;
-        border-radius: ${HIGHLIGHT_BORDER_RADIUS} !important;
-        background-color: ${appliedBackground} !important;
-      }
-
-      .${APPLIED_HIGHLIGHT_CLASS} .job-card-container,
-      .${APPLIED_HIGHLIGHT_CLASS}[class*="job-card"],
-      .${APPLIED_HIGHLIGHT_CLASS} > div {
         box-shadow: inset 0 0 0 999px ${appliedBackground} !important;
         border-radius: ${HIGHLIGHT_BORDER_RADIUS} !important;
         background-color: ${appliedBackground} !important;
@@ -603,23 +587,7 @@ export class StyleManager {
         background-color: ${activeBackground} !important;
       }
 
-      .${ACTIVE_HIGHLIGHT_CLASS} .job-card-container,
-      .${ACTIVE_HIGHLIGHT_CLASS}[class*="job-card"],
-      .${ACTIVE_HIGHLIGHT_CLASS} > div {
-        box-shadow: inset 0 0 0 999px ${activeBackground} !important;
-        border-radius: ${HIGHLIGHT_BORDER_RADIUS} !important;
-        background-color: ${activeBackground} !important;
-      }
-
       .${KEYWORD_HIGHLIGHT_CLASS} {
-        box-shadow: inset 0 0 0 999px ${keywordBackground} !important;
-        border-radius: ${HIGHLIGHT_BORDER_RADIUS} !important;
-        background-color: ${keywordBackground} !important;
-      }
-
-      .${KEYWORD_HIGHLIGHT_CLASS} .job-card-container,
-      .${KEYWORD_HIGHLIGHT_CLASS}[class*="job-card"],
-      .${KEYWORD_HIGHLIGHT_CLASS} > div {
         box-shadow: inset 0 0 0 999px ${keywordBackground} !important;
         border-radius: ${HIGHLIGHT_BORDER_RADIUS} !important;
         background-color: ${keywordBackground} !important;

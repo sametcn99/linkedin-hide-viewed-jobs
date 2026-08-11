@@ -21,11 +21,11 @@ export class DetectionService {
 
   /** Collect all job card elements on the page */
   getJobCards(): HTMLElement[] {
-    const cardSet = new Set<HTMLElement>()
+    const collected: HTMLElement[] = []
     document.querySelectorAll<HTMLElement>(CARD_SELECTOR_JOINED).forEach((node) => {
-      cardSet.add(node)
+      collected.push(node)
     })
-    return Array.from(cardSet)
+    return DetectionService.collapseToTopmostCards(collected)
   }
 
   /**
@@ -35,18 +35,17 @@ export class DetectionService {
    * highlighting works even when a card was never viewed or applied to.
    */
   getKeywordCandidateCards(): HTMLElement[] {
-    const cardSet = new Set<HTMLElement>()
-
+    const collected: HTMLElement[] = []
     document.querySelectorAll<HTMLElement>(CARD_SELECTOR_JOINED).forEach((node) => {
-      cardSet.add(node)
+      collected.push(node)
     })
 
     this.getPotentialViewedAnchors().forEach((anchor) => {
       const card = this.getCardFromAnchor(anchor)
-      if (card) cardSet.add(card)
+      if (card) collected.push(card)
     })
 
-    return Array.from(cardSet)
+    return DetectionService.collapseToTopmostCards(collected)
   }
 
   /** Find cards that are marked as viewed via marker selectors */
@@ -56,7 +55,7 @@ export class DetectionService {
       if (!this.isElementVisible(node)) return
       const state = this.matcher.getDetectedStateFromElement(node)
       if (!state) return
-      const card = this.getCardFromNode(node)
+      const card = this.pickCanonicalCard(this.getCardFromNode(node))
       if (card) this.setDetectedState(detectedCards, card, state)
     })
     return detectedCards
@@ -110,7 +109,7 @@ export class DetectionService {
     }
 
     this.getPotentialViewedAnchors().forEach((node) => {
-      const card = this.getCardFromAnchor(node)
+      const card = this.pickCanonicalCard(this.getCardFromAnchor(node))
       const scope = card || node.closest<HTMLElement>('li, article, div') || node
       const hiddenByScript = node.getAttribute('data-lhvj-hidden-anchor') === '1'
       const detectedState =
@@ -142,7 +141,7 @@ export class DetectionService {
       if (!this.isElementVisible(node)) return
       const state = this.matcher.getDetectedStateFromElement(node)
       if (!state) return
-      const card = this.getCardFromViewedMarker(node)
+      const card = this.pickCanonicalCard(this.getCardFromViewedMarker(node), true)
       if (!card) return
 
       this.setDetectedState(detectedCards, card, state)
@@ -201,6 +200,12 @@ export class DetectionService {
 
   applyActiveHighlight(card: HTMLElement, isActive: boolean): void {
     if (isActive) {
+      // Active state takes precedence over viewed/applied: strip those
+      // highlights so only the active color is visible on the card and
+      // the DOM is not carrying a stale viewed/applied pair.
+      card.classList.remove(DOM_IDS.VIEWED_HIGHLIGHT_CLASS, DOM_IDS.APPLIED_HIGHLIGHT_CLASS)
+      card.removeAttribute('data-lhvj-viewed')
+      card.removeAttribute('data-lhvj-applied')
       card.classList.add(DOM_IDS.ACTIVE_HIGHLIGHT_CLASS)
       card.setAttribute('data-lhvj-active', '1')
       return
@@ -261,19 +266,141 @@ export class DetectionService {
     const searchResultsCard = node.closest<HTMLElement>('div[componentkey^="job-card"]')
     if (searchResultsCard) return searchResultsCard
 
-    if (
-      node.matches(
-        'a[href*="/jobs/view/"], a[href*="/jobs/collections/"], a[href*="currentJobId="]'
-      )
-    ) {
+    // Last-resort fallback: treat the anchor itself as the card. This is
+    // only safe when the anchor is genuinely inside a list-context card
+    // (e.g. the right-rail "More jobs like this" rail where each item is
+    // just a single <a>). Anchors that live in the detail panel of a job
+    // page are rejected here, because highlighting them would touch the
+    // job title and other UI the script must leave alone.
+    if (this.isInsideListCard(node) && this.isListJobAnchor(node)) {
       return node
     }
 
     return null
   }
 
+  /**
+   * True when the given anchor's DOM ancestors include a list-context
+   * job-card root. This is what distinguishes an anchor that lives inside
+   * a job-listings card from an anchor that lives in the right-hand job
+   * detail panel of `/jobs/view/<id>` pages.
+   */
+  private isInsideListCard(node: HTMLElement): boolean {
+    if (node.closest('[data-occludable-job-id]')) return true
+    if (node.closest('li[data-occludable-job-id]')) return true
+    if (node.closest('[role="button"][componentkey^="job-card-component-ref-"]')) return true
+    if (node.closest('.job-card-container, .job-card-list__item, .scaffold-layout__list-item')) {
+      return true
+    }
+    return false
+  }
+
+  /** True when the anchor is the kind of `/jobs/view/...` link we want to process. */
+  private isListJobAnchor(node: HTMLElement): boolean {
+    if (!node.matches('a[href]')) return false
+    const href = node.getAttribute('href') || ''
+    return (
+      href.includes('/jobs/view/') ||
+      href.includes('/jobs/collections/') ||
+      href.includes('currentJobId=')
+    )
+  }
+
   private getCardFromViewedMarker(node: HTMLElement): HTMLElement | null {
     return node.closest<HTMLElement>(EXTENDED_CARD_SELECTOR) ?? null
+  }
+
+  /**
+   * Walk up from a node and return the topmost element that matches the
+   * primary or extended card selector. If no ancestor matches, return the
+   * node itself (anchor-as-its-own-card case). Returns `null` only when the
+   * input is `null`/`undefined`.
+   *
+   * @param card  The card candidate (from `getCardFromNode`/`getCardFromAnchor`/etc.)
+   * @param useExtended  When `true`, also fall back to `EXTENDED_CARD_SELECTOR`
+   *                     if no primary match exists. Used by the marker-fallback
+   *                     path so cards only resolvable via extended selectors
+   *                     (e.g. `li.jobs-collections-module__list-item`) still
+   *                     collapse to a single canonical element.
+   */
+  private pickCanonicalCard(card: HTMLElement | null, useExtended = false): HTMLElement | null {
+    if (!card) return null
+
+    const primaryTop = this.findTopmostMatch(card, CARD_SELECTOR_JOINED)
+    if (primaryTop) return primaryTop
+
+    if (useExtended) {
+      const extendedTop = this.findTopmostMatch(card, EXTENDED_CARD_SELECTOR)
+      if (extendedTop) return extendedTop
+    }
+
+    return card
+  }
+
+  /**
+   * Walk up the DOM from `node` and return the highest ancestor (including
+   * the node itself) that matches `selector`. Returns `null` if no match.
+   */
+  private findTopmostMatch(node: HTMLElement, selector: string): HTMLElement | null {
+    let current: HTMLElement | null = node
+    let found: HTMLElement | null = null
+    while (current) {
+      if (current.matches(selector)) {
+        found = current
+      }
+      current = current.parentElement
+    }
+    return found
+  }
+
+  /**
+   * Reduce a list of (possibly nested) elements to the topmost representatives.
+   *
+   * For each pair (a, b), if `a` contains `b`, `b` is removed from the result.
+   * The remaining set is the smallest set of elements where no element is a
+   * descendant of another. This guarantees every job posting contributes at
+   * most one canonical card per detection layer.
+   *
+   * Implemented as document-order single pass for O(n log n) total cost
+   * (sort by document position, then keep only elements that are not
+   * descendants of an already-kept element).
+   */
+  private static collapseToTopmostCards(nodes: HTMLElement[]): HTMLElement[] {
+    if (nodes.length <= 1) return nodes.slice()
+
+    // Deduplicate identical references first.
+    const unique: HTMLElement[] = []
+    const seen = new WeakSet<HTMLElement>()
+    for (const node of nodes) {
+      if (seen.has(node)) continue
+      seen.add(node)
+      unique.push(node)
+    }
+
+    if (unique.length <= 1) return unique
+
+    // Sort by document order; ties broken by depth-descending so the outer
+    // element precedes the inner.
+    const sorted = unique.slice().sort((a, b) => {
+      const pos = a.compareDocumentPosition(b)
+      if (pos & Node.DOCUMENT_POSITION_FOLLOWING) return -1
+      if (pos & Node.DOCUMENT_POSITION_PRECEDING) return 1
+      // Same node: never reached (WeakSet dedup). Sibling case: keep order.
+      return 0
+    })
+
+    const topmost: HTMLElement[] = []
+    for (const node of sorted) {
+      let contained = false
+      for (const kept of topmost) {
+        if (kept.contains(node)) {
+          contained = true
+          break
+        }
+      }
+      if (!contained) topmost.push(node)
+    }
+    return topmost
   }
 
   private isJobsRootPath(pathname: string): boolean {
@@ -314,6 +441,12 @@ export class DetectionService {
         href.includes('currentJobId=') ||
         href.includes('trk=public_jobs')
       ) {
+        // Skip anchors that live outside any list-context job card (e.g. the
+        // job title in the right-hand detail panel on /jobs/view/<id>).
+        // `data-lhvj-hidden-anchor` is set by the script itself, so always
+        // process those for cleanup.
+        const isScriptManaged = node.getAttribute('data-lhvj-hidden-anchor') === '1'
+        if (!isScriptManaged && !this.isInsideListCard(node)) return
         anchorSet.add(node)
       }
     })
@@ -433,6 +566,33 @@ export class DetectionService {
       }
     }
 
+    // New LinkedIn search-results UI: list cards are a `role="button"`
+    // div with a `componentkey="job-card-component-ref-<id>"` attribute
+    // and may not contain any <a href="..."> at all. Match the active
+    // job id directly against that componentkey.
+    const componentKey = card.getAttribute('componentkey')
+    if (componentKey) {
+      const idMatch = componentKey.match(/job-card-component-ref-(\d+)/)
+      if (idMatch && idMatch[1] === activeJobId) {
+        return true
+      }
+    }
+
+    // Walk up the DOM: the active card may not be the canonical topmost
+    // element passed in (e.g. an inner <div> while the canonical outer
+    // wraps it). Check ancestors for a componentkey match too.
+    let ancestor: HTMLElement | null = card.parentElement
+    while (ancestor) {
+      const ancestorKey = ancestor.getAttribute('componentkey')
+      if (ancestorKey) {
+        const idMatch = ancestorKey.match(/job-card-component-ref-(\d+)/)
+        if (idMatch && idMatch[1] === activeJobId) {
+          return true
+        }
+      }
+      ancestor = ancestor.parentElement
+    }
+
     return false
   }
 
@@ -441,7 +601,21 @@ export class DetectionService {
 
     try {
       const url = new URL(href, location.origin)
-      return url.searchParams.get('currentJobId') === activeJobId
+      if (url.searchParams.get('currentJobId') === activeJobId) {
+        return true
+      }
+
+      // New LinkedIn search-results UI: list-card anchors use the
+      // `/jobs/view/<id>/` path segment instead of carrying a
+      // `currentJobId` query param. Match on the path segment so that
+      // opening a job in the side panel correctly highlights the active
+      // card in the left list.
+      const jobViewMatch = url.pathname.match(/\/jobs\/view\/(\d+)/)
+      if (jobViewMatch && jobViewMatch[1] === activeJobId) {
+        return true
+      }
+
+      return false
     } catch {
       return false
     }

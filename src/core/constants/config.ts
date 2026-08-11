@@ -1,4 +1,5 @@
-import type { IConfig, IDomIdentifiers } from '../types'
+import { IConfig } from '../interfaces/IConfig'
+import type { IDomIdentifiers } from '../interfaces/IDomIdentifiers'
 
 export const CONFIG: IConfig = Object.freeze({
   POLL_INTERVAL_MS: 2000,
