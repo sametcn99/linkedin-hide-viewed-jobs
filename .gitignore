@@ -5,3 +5,9 @@ dist/
 linkedin-hide-viewed-jobs.user.js
 .omo/
 .env
+
+# extension.js local session state
+.extension-js
+release/
+.tmp-analysis
+New folder

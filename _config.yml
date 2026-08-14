@@ -1,17 +1,17 @@
 title: LinkedIn Hide Viewed Jobs
-description: Privacy-first LinkedIn Jobs userscript that hides or highlights viewed job cards, preserves SPA compatibility, and includes scroll guard protections.
+description: Privacy-first LinkedIn browser extension that hides or highlights viewed job cards, preserves SPA compatibility, and includes scroll guard protections.
 lang: en
 url: https://sametcn99.github.io
 baseurl: /linkedin-hide-viewed-jobs
-image: /linkedin-hide-viewed-jobs/assets/screenshots/userscript.png
+image: /linkedin-hide-viewed-jobs/assets/screenshots/extension.png
 logo: /linkedin-hide-viewed-jobs/assets/icons/android-chrome-512x512.png
 author: sametcn99
 repository_url: https://github.com/sametcn99/linkedin-hide-viewed-jobs
 keywords:
   - linkedin hide viewed jobs
-  - linkedin userscript
-  - tampermonkey linkedin jobs
-  - violentmonkey linkedin jobs
+  - linkedin browser extension
+  - chrome linkedin jobs
+  - firefox linkedin jobs
   - hide viewed jobs linkedin
 markdown: kramdown
 kramdown:
@@ -23,5 +23,3 @@ exclude:
   - bun.lock
   - package.json
   - tsconfig.json
-  - vite.config.ts
-  - eslint.config.js

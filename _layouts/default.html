@@ -914,10 +914,10 @@
     </style>
   </head>
   <body>
-    {% capture optimized_screenshot_attrs %}src="{{ site.baseurl }}/assets/screenshots/userscript.png" alt="Screenshot of the badge and hidden jobs" width="357" height="435" loading="lazy" decoding="async"{% endcapture %}
+    {% capture optimized_screenshot_attrs %}src="{{ site.baseurl }}/assets/screenshots/extension.png" alt="Screenshot of the extension and hidden jobs" width="357" height="435" loading="lazy" decoding="async"{% endcapture %}
     {% assign rendered_content = content
-      | replace: 'src="https://raw.githubusercontent.com/sametcn99/linkedin-hide-viewed-jobs/refs/heads/master/assets/screenshots/userscript.png" alt="Screenshot of the badge and hidden jobs"', optimized_screenshot_attrs
-      | replace: 'src="https://raw.githubusercontent.com/sametcn99/linkedin-hide-viewed-jobs/main/assets/screenshots/userscript.png" alt="Screenshot of the badge and hidden jobs"', optimized_screenshot_attrs
+      | replace: 'src="https://raw.githubusercontent.com/sametcn99/linkedin-hide-viewed-jobs/refs/heads/master/assets/screenshots/extension.png" alt="Screenshot of the extension and hidden jobs"', optimized_screenshot_attrs
+      | replace: 'src="https://raw.githubusercontent.com/sametcn99/linkedin-hide-viewed-jobs/main/assets/screenshots/extension.png" alt="Screenshot of the extension and hidden jobs"', optimized_screenshot_attrs
     %}
     <div class="site-shell">
       <header class="site-header">
@@ -959,7 +959,7 @@
       <footer class="site-footer">
         <div class="container">
           <div class="footer-copy">
-            {{ site.title }} is an independent repository experience for a LinkedIn Jobs userscript.
+            {{ site.title }} is an independent repository experience for a LinkedIn Jobs browser extension.
           </div>
         </div>
       </footer>
