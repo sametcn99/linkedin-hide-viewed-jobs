@@ -39,7 +39,9 @@ jobs:
 
       - name: Read release version
         id: version
-        run: echo "tag=v$(bun -e \"console.log(JSON.parse(await Bun.file('package.json').text()).version)\")" >> "$GITHUB_OUTPUT"
+        run: |
+          version="$(bun -e 'console.log(JSON.parse(await Bun.file("package.json").text()).version)')"
+          echo "tag=v${version}" >> "$GITHUB_OUTPUT"
 
       - name: Ensure tag does not already exist
         if: ${{ !inputs.dry_run }}
