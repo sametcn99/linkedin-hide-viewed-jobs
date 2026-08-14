@@ -1,0 +1,36 @@
+{
+	"manifest_version": 3,
+	"name": "LinkedIn Hide Viewed Jobs",
+	"version": "1.2.1",
+	"description": "Hide or highlight viewed LinkedIn Jobs listings.",
+	"permissions": ["storage", "tabs"],
+	"host_permissions": [
+		"https://www.linkedin.com/*",
+		"https://api.github.com/*"
+	],
+	"browser_specific_settings": {
+		"gecko": {
+			"data_collection_permissions": { "required": ["none"] }
+		}
+	},
+	"background": {
+		"service_worker": "src/background.ts",
+		"type": "module"
+	},
+	"action": {
+		"default_title": "Hide Viewed Jobs"
+	},
+	"content_scripts": [
+		{
+			"matches": ["https://www.linkedin.com/*"],
+			"js": ["src/content.ts"],
+			"all_frames": true,
+			"run_at": "document_idle"
+		}
+	],
+	"icons": {
+		"16": "assets/icons/favicon-16x16.png",
+		"32": "assets/icons/favicon-32x32.png",
+		"128": "assets/icons/android-chrome-128x128.png"
+	}
+}
