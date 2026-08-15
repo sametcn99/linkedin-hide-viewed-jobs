@@ -26,6 +26,7 @@ export const JOB_CARD_SELECTOR = joinSelectors([
 	'div[componentkey^="job-card-component-ref-"]',
 	'div[role="button"][componentkey^="job-card"]',
 	'a[componentkey][href*="/jobs/search-results/"]',
+	'a[componentkey][href*="/jobs/collections/recommended/"]',
 ]);
 
 /** Broad containers used only when a marker or anchor has no primary card. */
@@ -89,5 +90,7 @@ export const LIST_JOB_CONTEXT_SELECTOR = joinSelectors([
 	".job-card-list__item",
 	".scaffold-layout__list-item",
 ]);
-export const LANDING_JOB_CARD_SELECTOR =
-	'a[componentkey][href*="/jobs/search-results/"]';
+export const LANDING_JOB_CARD_SELECTOR = joinSelectors([
+	'a[componentkey][href*="/jobs/search-results/"]',
+	'a[componentkey][href*="/jobs/collections/recommended/"]',
+]);
