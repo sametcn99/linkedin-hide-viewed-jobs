@@ -55,7 +55,7 @@ export function DetectionModePanel({
 				<ToggleButton value="hide">
 					<VisibilityOffRoundedIcon sx={{ mr: 1.25 }} />
 					<Box>
-						<Typography fontWeight={700}>Hide cards</Typography>
+						<Typography sx={{ fontWeight: 700 }}>Hide cards</Typography>
 						<Typography variant="caption" color="text.secondary">
 							Remove viewed jobs from the list
 						</Typography>
@@ -64,7 +64,7 @@ export function DetectionModePanel({
 				<ToggleButton value="highlight">
 					<VisibilityRoundedIcon sx={{ mr: 1.25 }} />
 					<Box>
-						<Typography fontWeight={700}>Highlight cards</Typography>
+						<Typography sx={{ fontWeight: 700 }}>Highlight cards</Typography>
 						<Typography variant="caption" color="text.secondary">
 							Keep cards visible with a signal
 						</Typography>

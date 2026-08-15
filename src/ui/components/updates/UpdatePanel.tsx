@@ -1,6 +1,6 @@
 import AutorenewRoundedIcon from "@mui/icons-material/AutorenewRounded";
 import SystemUpdateAltRoundedIcon from "@mui/icons-material/SystemUpdateAltRounded";
-import { Button, Chip, Stack } from "@mui/material";
+import { Button, Chip, Link, Stack, Typography } from "@mui/material";
 import type { UpdateInfo } from "../../update-check";
 import { Panel } from "../common";
 
@@ -31,6 +31,34 @@ export function UpdatePanel({ version, updateInfo, checking, onCheck }: Props) {
 			}
 		>
 			<Stack spacing={1.25}>
+				{updateInfo?.hasUpdate && (
+					<>
+						<Typography variant="body2" color="warning.main">
+							A new version is available. Download it and reload the extension
+							manually.
+						</Typography>
+						<Button
+							component={Link}
+							href={updateInfo.downloadUrl}
+							target="_blank"
+							rel="noreferrer"
+							variant="outlined"
+							fullWidth
+						>
+							Download v{updateInfo.latestVersion}
+						</Button>
+						<Link
+							href={updateInfo.releaseUrl}
+							target="_blank"
+							rel="noreferrer"
+							variant="caption"
+							underline="hover"
+							align="center"
+						>
+							View release notes
+						</Link>
+					</>
+				)}
 				<Button
 					variant="contained"
 					fullWidth

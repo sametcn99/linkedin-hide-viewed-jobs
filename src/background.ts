@@ -1,3 +1,24 @@
+import { checkForUpdate } from "./services/UpdateService";
+
+const checkForLatestUpdate = () =>
+	void checkForUpdate(chrome.runtime.getManifest().version);
+
+chrome.runtime.onInstalled.addListener(() => {
+	checkForLatestUpdate();
+});
+
+chrome.runtime.onStartup.addListener(() => {
+	checkForLatestUpdate();
+});
+
+chrome.alarms.create("lhvj-update-check", {
+	periodInMinutes: 24 * 60,
+});
+
+chrome.alarms.onAlarm.addListener((alarm) => {
+	if (alarm.name === "lhvj-update-check") checkForLatestUpdate();
+});
+
 chrome.action.onClicked.addListener(() => {
 	void chrome.tabs.create({
 		url: chrome.runtime.getURL("index.html"),

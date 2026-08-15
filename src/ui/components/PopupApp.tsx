@@ -105,8 +105,7 @@ export function PopupApp() {
 					component="footer"
 					variant="caption"
 					color="text.secondary"
-					textAlign="center"
-					sx={{ display: "block", mt: { xs: 4, sm: 6 } }}
+					sx={{ display: "block", mt: { xs: 4, sm: 6 }, textAlign: "center" }}
 				>
 					Settings are stored locally in your browser.
 				</Typography>

@@ -1,5 +1,5 @@
 import AccessTimeRoundedIcon from "@mui/icons-material/AccessTimeRounded";
-import { Alert, Link, Stack, Typography } from "@mui/material";
+import { Alert, Link, Stack } from "@mui/material";
 import type { StatsResponse } from "../types";
 import type { UpdateInfo } from "../update-check";
 
@@ -26,14 +26,17 @@ export function StatusBanners({
 			)}
 			{updateInfo?.hasUpdate && (
 				<Alert
-					component={Link}
-					href={updateInfo.releaseUrl}
-					target="_blank"
 					severity="success"
 					action={
-						<Typography fontWeight={700}>
-							v{updateInfo.latestVersion}
-						</Typography>
+						<Link
+							href={updateInfo.downloadUrl}
+							target="_blank"
+							rel="noreferrer"
+							color="inherit"
+							sx={{ fontWeight: 700 }}
+						>
+							Download v{updateInfo.latestVersion}
+						</Link>
 					}
 				>
 					Update available

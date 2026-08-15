@@ -39,7 +39,11 @@ export function Panel({
 						mb: 2.5,
 					}}
 				>
-					<Stack direction="row" spacing={1.5} alignItems="flex-start">
+					<Stack
+						direction="row"
+						spacing={1.5}
+						sx={{ alignItems: "flex-start" }}
+					>
 						{icon && (
 							<Box
 								sx={{
@@ -60,10 +64,9 @@ export function Panel({
 							<Typography variant="h2">{title}</Typography>
 							{subtitle && (
 								<Typography
-									variant="body2"
-									display="block"
-									color="text.secondary"
-									sx={{ mt: 0.75, lineHeight: 1.45 }}
+								variant="body2"
+								color="text.secondary"
+								sx={{ display: "block", mt: 0.75, lineHeight: 1.45 }}
 								>
 									{subtitle}
 								</Typography>
@@ -110,18 +113,22 @@ export function Setting({
 				},
 			}}
 		>
-			<Box minWidth={0}>
-				<Typography variant="body1" fontWeight={700}>
+				<Box sx={{ minWidth: 0 }}>
+				<Typography variant="body1" sx={{ fontWeight: 700 }}>
 					{title}
 				</Typography>
-				<Typography variant="body2" color="text.secondary" mt={0.25}>
+					<Typography
+						variant="body2"
+						color="text.secondary"
+						sx={{ mt: 0.25 }}
+					>
 					{hint}
 				</Typography>
 			</Box>
 			<Switch
 				checked={checked}
 				onChange={(event) => onChange(event.target.checked)}
-				inputProps={{ "aria-label": title }}
+				 slotProps={{ input: { "aria-label": title } }}
 				sx={{ flexShrink: 0 }}
 			/>
 		</Stack>

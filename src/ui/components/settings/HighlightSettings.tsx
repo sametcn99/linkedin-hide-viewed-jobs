@@ -77,10 +77,9 @@ export function HighlightSettings({
 							bgcolor: "rgba(255,255,255,.025)",
 						}}
 					>
-						<Typography
-							variant="body2"
-							fontWeight={700}
-							sx={{ textTransform: "capitalize" }}
+							<Typography
+								variant="body2"
+								sx={{ fontWeight: 700, textTransform: "capitalize" }}
 						>
 							{key}
 						</Typography>
@@ -117,10 +116,14 @@ export function HighlightSettings({
 						mb: 1,
 					}}
 				>
-					<Typography variant="body2" fontWeight={700}>
+				<Typography variant="body2" sx={{ fontWeight: 700 }}>
 						Card opacity
 					</Typography>
-					<Typography variant="caption" color="primary.main" fontWeight={700}>
+					<Typography
+						variant="caption"
+						color="primary.main"
+						sx={{ fontWeight: 700 }}
+					>
 						{Math.round(settings.opacity * 100)}%
 					</Typography>
 				</Box>

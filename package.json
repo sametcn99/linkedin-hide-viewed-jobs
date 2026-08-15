@@ -1,7 +1,7 @@
 {
 	"name": "linkedin-hide-viewed-jobs",
 	"description": "A browser extension that automatically hides viewed job postings in LinkedIn Jobs.",
-	"version": "1.2.1",
+	"version": "1.2.3",
 	"type": "module",
 	"scripts": {
 		"dev": "extension dev",
