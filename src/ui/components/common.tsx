@@ -64,9 +64,9 @@ export function Panel({
 							<Typography variant="h2">{title}</Typography>
 							{subtitle && (
 								<Typography
-								variant="body2"
-								color="text.secondary"
-								sx={{ display: "block", mt: 0.75, lineHeight: 1.45 }}
+									variant="body2"
+									color="text.secondary"
+									sx={{ display: "block", mt: 0.75, lineHeight: 1.45 }}
 								>
 									{subtitle}
 								</Typography>
@@ -113,22 +113,18 @@ export function Setting({
 				},
 			}}
 		>
-				<Box sx={{ minWidth: 0 }}>
+			<Box sx={{ minWidth: 0 }}>
 				<Typography variant="body1" sx={{ fontWeight: 700 }}>
 					{title}
 				</Typography>
-					<Typography
-						variant="body2"
-						color="text.secondary"
-						sx={{ mt: 0.25 }}
-					>
+				<Typography variant="body2" color="text.secondary" sx={{ mt: 0.25 }}>
 					{hint}
 				</Typography>
 			</Box>
 			<Switch
 				checked={checked}
 				onChange={(event) => onChange(event.target.checked)}
-				 slotProps={{ input: { "aria-label": title } }}
+				slotProps={{ input: { "aria-label": title } }}
 				sx={{ flexShrink: 0 }}
 			/>
 		</Stack>
