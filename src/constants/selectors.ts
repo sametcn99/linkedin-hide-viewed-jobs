@@ -56,6 +56,7 @@ export const VIEWED_STATE_MARKER_SELECTOR = joinSelectors([
 	"span.job-card-list__footer",
 	'span[class*="viewed"]',
 	"span[data-test-viewed-state]",
+	"li.job-card-job-posting-card-wrapper__footer-item",
 	...createAriaLabelSelectors([
 		...VIEWED_KEYWORDS,
 		...SAVED_KEYWORDS,
