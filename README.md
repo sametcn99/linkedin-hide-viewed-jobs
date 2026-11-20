@@ -13,6 +13,56 @@ A browser extension that hides or highlights job postings you have already viewe
 - Configurable highlight colors and opacity.
 - JSON import and export for settings.
 - Persistent popup window bounds.
+- Built-in update checks against GitHub Releases.
+
+## Download
+
+Grab the latest build for your browser from [GitHub Releases](https://github.com/sametcn99/linkedin-hide-viewed-jobs/releases) — or use a permanent link that always points to the newest version:
+
+- [Chrome](https://github.com/sametcn99/linkedin-hide-viewed-jobs/releases/latest/download/linkedin-hide-viewed-jobs-chrome.zip)
+- [Edge](https://github.com/sametcn99/linkedin-hide-viewed-jobs/releases/latest/download/linkedin-hide-viewed-jobs-edge.zip)
+- [Firefox](https://github.com/sametcn99/linkedin-hide-viewed-jobs/releases/latest/download/linkedin-hide-viewed-jobs-firefox.zip)
+- [Chromium · Helium · Brave · Opera · Vivaldi](https://github.com/sametcn99/linkedin-hide-viewed-jobs/releases/latest/download/linkedin-hide-viewed-jobs-chromium.zip)
+
+## Installation
+
+<details>
+<summary>Google Chrome</summary>
+
+1. Download and unzip `linkedin-hide-viewed-jobs-chrome.zip`.
+2. Open `chrome://extensions` and enable **Developer mode**.
+3. Click **Load unpacked** and select the unzipped folder.
+
+</details>
+
+<details>
+<summary>Microsoft Edge</summary>
+
+1. Download and unzip `linkedin-hide-viewed-jobs-edge.zip`.
+2. Open `edge://extensions` and enable **Developer mode**.
+3. Click **Load unpacked** and select the unzipped folder.
+
+</details>
+
+<details>
+<summary>Mozilla Firefox</summary>
+
+1. Download and unzip `linkedin-hide-viewed-jobs-firefox.zip`.
+2. Open `about:debugging#/runtime/this-firefox`.
+3. Click **Load Temporary Add-on…** and select the `manifest.json` inside the unzipped folder.
+
+Temporary add-ons are removed when Firefox restarts — reload after each restart.
+
+</details>
+
+<details>
+<summary>Chromium, Helium, Brave, Opera, Vivaldi</summary>
+
+1. Download and unzip `linkedin-hide-viewed-jobs-chromium.zip`.
+2. Open your browser's extensions page (`brave://extensions`, `opera://extensions`, `vivaldi://extensions`) and enable **Developer mode**.
+3. Click **Load unpacked** and select the unzipped folder.
+
+</details>
 
 ## Development
 

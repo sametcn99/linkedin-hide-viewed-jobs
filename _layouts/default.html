@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="{{ site.lang | default: 'en' }}">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -9,8 +9,9 @@
     <meta name="author" content="{{ site.author }}" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta name="application-name" content="{{ site.title }}" />
-    <meta name="color-scheme" content="light" />
-    <meta name="theme-color" content="#f3efe5" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0d1117" />
     <link rel="canonical" href="{{ site.url }}{{ site.baseurl }}{{ page.url }}" />
     <link rel="icon" type="image/x-icon" href="{{ site.baseurl }}/assets/icons/favicon.ico" />
     <link
@@ -32,9 +33,9 @@
     />
     <link rel="manifest" href="{{ site.baseurl }}/assets/icons/site.webmanifest" />
     <meta name="msapplication-config" content="{{ site.baseurl }}/browserconfig.xml" />
-    <meta name="msapplication-TileColor" content="#f3efe5" />
+    <meta name="msapplication-TileColor" content="#0a66c2" />
     <meta property="og:type" content="website" />
-    <meta property="og:locale" content="en" />
+    <meta property="og:locale" content="{{ site.lang | default: 'en' }}" />
     <meta property="og:site_name" content="{{ site.title }}" />
     <meta
       property="og:title"
@@ -50,29 +51,75 @@
     />
     <meta name="twitter:description" content="{{ site.description }}" />
     <meta name="twitter:image" content="{{ site.url }}{{ site.image }}" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "{{ site.title }}",
+        "description": {{ site.description | jsonify }},
+        "url": "{{ site.url }}{{ site.baseurl }}/",
+        "applicationCategory": "BrowserApplication",
+        "operatingSystem": "Chrome, Edge, Firefox, Chromium",
+        "programmingLanguage": "TypeScript",
+        "author": { "@type": "Person", "name": "{{ site.author }}" },
+        "license": "{{ site.repository_url }}/blob/master/LICENSE",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      }
+    </script>
     <style>
       :root {
-        color-scheme: light;
-        --page-bg: #f3efe5;
-        --page-bg-soft: #faf7f2;
+        color-scheme: light dark;
+        --bg: #ffffff;
+        --bg-subtle: #f6f8fa;
         --surface: #ffffff;
-        --surface-muted: #f8f4ee;
-        --surface-strong: #f1ece5;
-        --border: #dfd6ca;
-        --border-strong: #c8beb1;
-        --text: #1d2226;
-        --text-muted: #526a6e;
-        --text-soft: #6f7f82;
+        --surface-2: #f6f8fa;
+        --border: #e8ebef;
+        --border-strong: #d4d9e0;
+        --text: #16191d;
+        --text-muted: #525c66;
+        --text-soft: #6b7480;
         --accent: #0a66c2;
-        --accent-dark: #004182;
-        --accent-soft: #dbeafe;
-        --warm: #ede7dc;
-        --warm-strong: #e7dfd1;
-        --shadow: 0 18px 60px rgba(29, 34, 38, 0.08);
-        --shadow-soft: 0 10px 30px rgba(29, 34, 38, 0.06);
-        --radius-xl: 2rem;
-        --radius-lg: 1.5rem;
-        --radius-md: 1rem;
+        --accent-strong: #004182;
+        --accent-subtle: #eaf3fc;
+        --accent-ring: rgba(10, 102, 194, 0.35);
+        --success: #1a7f37;
+        --code-bg: #f0f2f5;
+        --shadow-sm: 0 1px 2px rgba(22, 25, 29, 0.05);
+        --shadow-md: 0 8px 28px rgba(22, 25, 29, 0.08);
+        --shadow-lg: 0 18px 60px rgba(22, 25, 29, 0.12);
+        --radius-sm: 8px;
+        --radius-md: 12px;
+        --radius-lg: 16px;
+        --header-bg: rgba(255, 255, 255, 0.82);
+        --font-sans:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI Variable Text', 'Segoe UI', Inter, Roboto,
+          'Helvetica Neue', Arial, sans-serif;
+        --font-mono:
+          ui-monospace, 'SF Mono', 'Cascadia Code', 'JetBrains Mono', Menlo, Consolas, monospace;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0d1117;
+          --bg-subtle: #10151d;
+          --surface: #161b22;
+          --surface-2: #1b212b;
+          --border: #29303b;
+          --border-strong: #3a4350;
+          --text: #e6edf3;
+          --text-muted: #9aa4b1;
+          --text-soft: #7d8794;
+          --accent: #4c9ffe;
+          --accent-strong: #79b8ff;
+          --accent-subtle: rgba(76, 159, 254, 0.12);
+          --accent-ring: rgba(76, 159, 254, 0.45);
+          --success: #3fb950;
+          --code-bg: #212734;
+          --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+          --shadow-md: 0 8px 28px rgba(0, 0, 0, 0.35);
+          --shadow-lg: 0 18px 60px rgba(0, 0, 0, 0.45);
+          --header-bg: rgba(13, 17, 23, 0.82);
+        }
       }
 
       * {
@@ -81,21 +128,41 @@
 
       html {
         scroll-behavior: smooth;
+        scroll-padding-top: 5rem;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+
+        *,
+        *::before,
+        *::after {
+          transition-duration: 0.01ms !important;
+          animation-duration: 0.01ms !important;
+        }
       }
 
       body {
         margin: 0;
         min-height: 100vh;
         color: var(--text);
-        font-family: 'Segoe UI Variable Text', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
-        background:
-          radial-gradient(circle at top right, rgba(10, 102, 194, 0.08), transparent 26%),
-          linear-gradient(180deg, #f8f4ec 0%, var(--page-bg) 34%, #f6f3ee 100%);
+        font-family: var(--font-sans);
+        font-size: 16px;
+        line-height: 1.6;
+        background: var(--bg);
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
       }
 
       a {
-        color: inherit;
+        color: var(--accent);
         text-decoration: none;
+      }
+
+      a:hover {
+        color: var(--accent-strong);
       }
 
       img {
@@ -103,50 +170,27 @@
         max-width: 100%;
       }
 
+      :is(a, button, summary, [tabindex]):focus-visible {
+        outline: 3px solid var(--accent-ring);
+        outline-offset: 2px;
+        border-radius: 4px;
+      }
+
       .container {
-        width: min(100% - 2rem, 1120px);
+        width: min(100% - 2.5rem, 1080px);
         margin-inline: auto;
       }
 
-      .site-shell {
-        position: relative;
-        overflow: clip;
-      }
-
-      .site-shell::before,
-      .site-shell::after {
-        content: '';
-        position: absolute;
-        pointer-events: none;
-        z-index: 0;
-        border-radius: 50%;
-      }
-
-      .site-shell::before {
-        width: 32rem;
-        height: 32rem;
-        top: -8rem;
-        right: -12rem;
-        background: radial-gradient(circle, rgba(10, 102, 194, 0.12), transparent 70%);
-      }
-
-      .site-shell::after {
-        width: 28rem;
-        height: 28rem;
-        top: 22rem;
-        left: -14rem;
-        background: radial-gradient(circle, rgba(135, 92, 24, 0.08), transparent 72%);
-      }
-
-      .site-header,
-      .site-main,
-      .site-footer {
-        position: relative;
-        z-index: 1;
-      }
+      /* ---------- Header ---------- */
 
       .site-header {
-        padding: 1.15rem 0;
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        background: var(--header-bg);
+        -webkit-backdrop-filter: saturate(180%) blur(14px);
+        backdrop-filter: saturate(180%) blur(14px);
+        border-bottom: 1px solid var(--border);
       }
 
       .topbar {
@@ -154,172 +198,109 @@
         align-items: center;
         justify-content: space-between;
         gap: 1rem;
+        min-height: 4rem;
       }
 
       .brand {
         display: inline-flex;
         align-items: center;
-        gap: 0.75rem;
+        gap: 0.65rem;
+        color: var(--text);
         min-width: 0;
+      }
+
+      .brand:hover {
+        color: var(--text);
       }
 
       .brand-mark {
         display: inline-grid;
         place-items: center;
-        width: 2.1rem;
-        height: 2.1rem;
-        border-radius: 0.5rem;
+        width: 2rem;
+        height: 2rem;
+        flex: none;
+        border-radius: 7px;
         background: linear-gradient(180deg, #0a66c2, #004182);
         color: #fff;
-        font-size: 1rem;
-        font-weight: 700;
-      }
-
-      .brand-copy {
-        display: grid;
-        gap: 0.1rem;
-      }
-
-      .brand-name {
-        font-size: 1rem;
+        font-size: 0.9rem;
         font-weight: 700;
         letter-spacing: -0.02em;
       }
 
-      .brand-subtitle {
-        color: var(--text-soft);
-        font-size: 0.88rem;
+      .brand-name {
+        font-size: 0.98rem;
+        font-weight: 650;
+        letter-spacing: -0.01em;
+        white-space: nowrap;
       }
 
       .site-nav {
         display: flex;
         align-items: center;
-        gap: 0.4rem;
+        gap: 0.25rem;
         flex-wrap: wrap;
         justify-content: flex-end;
       }
 
-      .nav-link,
-      .nav-button {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        min-height: 2.75rem;
-        padding: 0.75rem 1rem;
-        border-radius: 999px;
-        font-size: 0.95rem;
-        font-weight: 600;
-        transition:
-          background-color 180ms ease,
-          border-color 180ms ease,
-          color 180ms ease,
-          transform 180ms ease,
-          box-shadow 180ms ease;
-      }
-
       .nav-link {
+        padding: 0.5rem 0.7rem;
+        border-radius: var(--radius-sm);
         color: var(--text-muted);
+        font-size: 0.92rem;
+        font-weight: 550;
+        transition: color 140ms ease, background-color 140ms ease;
       }
 
       .nav-link:hover,
       .nav-link:focus-visible {
         color: var(--text);
-        background: rgba(255, 255, 255, 0.6);
+        background: var(--surface-2);
       }
 
-      .nav-button {
-        border: 1px solid var(--accent);
-        color: var(--accent);
-        background: rgba(255, 255, 255, 0.85);
-        box-shadow: var(--shadow-soft);
-      }
-
-      .nav-button:hover,
-      .nav-button:focus-visible {
-        transform: translateY(-1px);
-        color: #fff;
-        background: var(--accent);
-      }
-
-      .site-main {
-        padding-bottom: 5rem;
-      }
-
-      .hero {
-        padding: 2rem 0 1.5rem;
-      }
-
-      .hero-grid {
-        display: grid;
-        grid-template-columns: minmax(0, 1.05fr) minmax(320px, 0.95fr);
-        gap: 2rem;
-        align-items: center;
-      }
-
-      .hero-copy {
-        max-width: 35rem;
-      }
-
-      .eyebrow {
+      .nav-cta {
         display: inline-flex;
         align-items: center;
-        gap: 0.55rem;
-        margin-bottom: 1rem;
-        color: var(--text-soft);
-        font-size: 0.84rem;
-        font-weight: 700;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
+        gap: 0.45rem;
+        margin-left: 0.4rem;
+        padding: 0.5rem 0.95rem;
+        border: 1px solid var(--border-strong);
+        border-radius: 999px;
+        color: var(--text);
+        font-size: 0.92rem;
+        font-weight: 600;
+        transition: border-color 140ms ease, background-color 140ms ease, transform 140ms ease;
       }
 
-      .eyebrow::before {
-        content: '';
-        width: 0.55rem;
-        height: 0.55rem;
-        border-radius: 50%;
-        background: var(--accent);
-        box-shadow: 0 0 0 0.35rem rgba(10, 102, 194, 0.12);
+      .nav-cta:hover {
+        border-color: var(--accent);
+        background: var(--accent-subtle);
+        color: var(--text);
+        transform: translateY(-1px);
       }
 
-      .hero-title {
-        margin: 0;
-        color: #8f5849;
-        font-size: clamp(2.85rem, 5vw, 4.6rem);
-        font-weight: 300;
-        line-height: 1.05;
-        letter-spacing: -0.04em;
+      .nav-cta svg {
+        width: 1rem;
+        height: 1rem;
+        fill: currentColor;
       }
 
-      .hero-description {
-        margin: 1.35rem 0 0;
-        color: var(--text-muted);
-        font-size: 1.15rem;
-        line-height: 1.65;
-      }
-
-      .hero-actions {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.9rem;
-        margin-top: 1.75rem;
-      }
+      /* ---------- Buttons ---------- */
 
       .button {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        min-height: 3.15rem;
-        padding: 0.85rem 1.3rem;
-        border-radius: 999px;
+        gap: 0.5rem;
+        min-height: 2.9rem;
+        padding: 0.65rem 1.25rem;
         border: 1px solid transparent;
-        font-size: 1rem;
-        font-weight: 700;
-        transition:
-          background-color 180ms ease,
-          border-color 180ms ease,
-          color 180ms ease,
-          transform 180ms ease,
-          box-shadow 180ms ease;
+        border-radius: 10px;
+        font-size: 0.98rem;
+        font-weight: 650;
+        letter-spacing: -0.005em;
+        cursor: pointer;
+        transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease,
+          transform 140ms ease, box-shadow 140ms ease;
       }
 
       .button:hover,
@@ -327,375 +308,835 @@
         transform: translateY(-1px);
       }
 
+      .button:active {
+        transform: translateY(0);
+      }
+
+      .button svg {
+        width: 1rem;
+        height: 1rem;
+        flex: none;
+      }
+
       .button-primary {
         background: var(--accent);
         color: #fff;
-        box-shadow: 0 14px 30px rgba(10, 102, 194, 0.2);
+        box-shadow: 0 1px 2px rgba(22, 25, 29, 0.12), 0 6px 20px var(--accent-ring);
       }
 
       .button-primary:hover,
       .button-primary:focus-visible {
-        background: var(--accent-dark);
+        background: var(--accent-strong);
+        color: #fff;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        .button-primary {
+          color: #0d1117;
+        }
+
+        .button-primary:hover,
+        .button-primary:focus-visible {
+          color: #0d1117;
+        }
       }
 
       .button-secondary {
-        border-color: var(--accent);
-        color: var(--accent);
-        background: rgba(255, 255, 255, 0.78);
+        border-color: var(--border-strong);
+        color: var(--text);
+        background: var(--surface);
       }
 
       .button-secondary:hover,
       .button-secondary:focus-visible {
-        background: rgba(10, 102, 194, 0.08);
+        border-color: var(--accent);
+        color: var(--text);
+        background: var(--accent-subtle);
+      }
+
+      .button-sm {
+        min-height: 2.35rem;
+        padding: 0.45rem 0.9rem;
+        font-size: 0.9rem;
+        border-radius: 8px;
+      }
+
+      /* ---------- Hero ---------- */
+
+      .hero {
+        padding: 4.5rem 0 2.75rem;
+      }
+
+      .hero-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.85fr);
+        gap: 3.5rem;
+        align-items: center;
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.32rem 0.8rem;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        background: var(--surface-2);
+        color: var(--text-muted);
+        font-size: 0.8rem;
+        font-weight: 650;
+        letter-spacing: 0.02em;
+      }
+
+      .eyebrow .dot {
+        width: 0.45rem;
+        height: 0.45rem;
+        border-radius: 50%;
+        background: var(--success);
+        box-shadow: 0 0 0 3px rgba(26, 127, 55, 0.18);
+      }
+
+      .hero-title {
+        margin: 1.2rem 0 0;
+        font-size: clamp(2.4rem, 5vw, 3.65rem);
+        font-weight: 700;
+        line-height: 1.06;
+        letter-spacing: -0.035em;
+        text-wrap: balance;
+      }
+
+      .hero-title .accent {
+        color: var(--accent);
+      }
+
+      .hero-lead {
+        margin: 1.25rem 0 0;
+        max-width: 34rem;
+        color: var(--text-muted);
+        font-size: 1.13rem;
+        line-height: 1.65;
+      }
+
+      .hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin-top: 1.9rem;
       }
 
       .hero-meta {
         display: flex;
         flex-wrap: wrap;
-        gap: 0.75rem;
-        margin-top: 1.5rem;
-      }
-
-      .meta-pill {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.45rem;
-        min-height: 2.35rem;
-        padding: 0.5rem 0.9rem;
-        border-radius: 999px;
-        background: rgba(255, 255, 255, 0.72);
-        border: 1px solid rgba(201, 190, 177, 0.8);
-        color: var(--text-muted);
-        font-size: 0.92rem;
-        font-weight: 600;
-      }
-
-      .hero-panel {
-        position: relative;
-        padding: 1.3rem;
-        border-radius: var(--radius-xl);
-        background: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.82));
-        border: 1px solid rgba(223, 214, 202, 0.9);
-        box-shadow: var(--shadow);
-      }
-
-      .hero-panel::before {
-        content: '';
-        position: absolute;
-        inset: 1rem 1rem auto auto;
-        width: 7rem;
-        height: 7rem;
-        border-radius: 1.5rem;
-        background: linear-gradient(180deg, rgba(10, 102, 194, 0.1), transparent 70%);
-      }
-
-      .panel-window {
-        position: relative;
-        overflow: hidden;
-        border-radius: 1.45rem;
-        border: 1px solid rgba(223, 214, 202, 0.9);
-        background: linear-gradient(180deg, #f7f4ef 0%, #ffffff 100%);
-      }
-
-      .panel-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 1rem;
-        padding: 1rem 1rem 0.8rem;
-      }
-
-      .panel-header-copy {
-        display: grid;
-        gap: 0.2rem;
-      }
-
-      .panel-title {
-        font-size: 1rem;
-        font-weight: 700;
-      }
-
-      .panel-subtitle {
+        gap: 0.4rem 1.25rem;
+        margin-top: 1.6rem;
         color: var(--text-soft);
-        font-size: 0.9rem;
+        font-size: 0.88rem;
+        font-weight: 550;
       }
 
-      .panel-chip {
+      .hero-meta span {
         display: inline-flex;
         align-items: center;
-        min-height: 2rem;
-        padding: 0.35rem 0.75rem;
-        border-radius: 999px;
-        background: rgba(10, 102, 194, 0.08);
-        color: var(--accent);
-        font-size: 0.84rem;
-        font-weight: 700;
+        gap: 0.4rem;
       }
 
-      .panel-figure {
-        padding: 0 1rem;
+      .hero-meta svg {
+        width: 0.95rem;
+        height: 0.95rem;
+        flex: none;
+        color: var(--success);
       }
 
-      .panel-figure img {
-        width: 100%;
+      .hero-visual {
+        position: relative;
+        display: grid;
+        place-items: center;
+        padding: 1.5rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        background:
+          radial-gradient(
+            52rem 30rem at 120% -10%,
+            var(--accent-subtle),
+            transparent 60%
+          ),
+          var(--bg-subtle);
+        box-shadow: var(--shadow-md);
+      }
+
+      .hero-visual img {
+        width: min(100%, 340px);
         height: auto;
-        border-radius: 1.15rem;
-        border: 1px solid rgba(201, 190, 177, 0.9);
-        box-shadow: 0 16px 40px rgba(29, 34, 38, 0.08);
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow-lg);
       }
 
-      .panel-metrics {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 0.75rem;
-        padding: 1rem;
-      }
-
-      .panel-metric {
-        padding: 0.85rem;
-        border-radius: 1rem;
-        background: var(--surface-muted);
-        border: 1px solid rgba(223, 214, 202, 0.85);
-      }
-
-      .panel-metric-label {
-        display: block;
+      .hero-visual figcaption {
+        margin-top: 1rem;
         color: var(--text-soft);
-        font-size: 0.76rem;
-        font-weight: 700;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
+        font-size: 0.82rem;
+        font-weight: 550;
       }
 
-      .panel-metric-value {
-        display: block;
-        margin-top: 0.35rem;
-        font-size: 0.98rem;
-        font-weight: 700;
+      /* ---------- Stats strip ---------- */
+
+      .stats {
+        padding: 0 0 1rem;
       }
+
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 1px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        background: var(--border);
+        overflow: hidden;
+      }
+
+      .stat {
+        padding: 1.15rem 1.25rem;
+        background: var(--surface);
+      }
+
+      .stat-value {
+        display: block;
+        font-size: 1.05rem;
+        font-weight: 700;
+        letter-spacing: -0.015em;
+      }
+
+      .stat-label {
+        display: block;
+        margin-top: 0.15rem;
+        color: var(--text-soft);
+        font-size: 0.85rem;
+        font-weight: 550;
+      }
+
+      /* ---------- Sections ---------- */
 
       .section {
-        padding: 1.5rem 0;
+        padding: 3.5rem 0;
+      }
+
+      .section + .section {
+        border-top: 1px solid var(--border);
       }
 
       .section-header {
-        display: grid;
-        gap: 0.75rem;
-        max-width: 40rem;
-        margin-bottom: 1.5rem;
+        max-width: 42rem;
+        margin-bottom: 2.25rem;
       }
 
       .section-kicker {
-        color: var(--text-soft);
-        font-size: 0.82rem;
+        display: block;
+        margin-bottom: 0.6rem;
+        color: var(--accent);
+        font-size: 0.8rem;
         font-weight: 700;
-        letter-spacing: 0.08em;
+        letter-spacing: 0.1em;
         text-transform: uppercase;
       }
 
       .section-title {
         margin: 0;
-        font-size: clamp(2rem, 3vw, 2.75rem);
-        font-weight: 400;
-        line-height: 1.1;
+        font-size: clamp(1.7rem, 3vw, 2.3rem);
+        font-weight: 700;
+        line-height: 1.15;
         letter-spacing: -0.03em;
+        text-wrap: balance;
       }
 
       .section-description {
-        margin: 0;
+        margin: 0.8rem 0 0;
         color: var(--text-muted);
         font-size: 1.04rem;
-        line-height: 1.7;
+        line-height: 1.65;
       }
 
-      .trust-strip {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 1rem;
-      }
-
-      .trust-card,
-      .feature-card,
-      .discovery-card,
-      .cta-card,
-      .docs-card {
-        background: rgba(255, 255, 255, 0.86);
-        border: 1px solid rgba(223, 214, 202, 0.92);
-        box-shadow: var(--shadow-soft);
-      }
-
-      .trust-card {
-        padding: 1.15rem;
-        border-radius: 1.25rem;
-      }
-
-      .trust-card-label {
-        display: block;
-        color: var(--text-soft);
-        font-size: 0.78rem;
-        font-weight: 700;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-      }
-
-      .trust-card-value {
-        display: block;
-        margin-top: 0.5rem;
-        font-size: 1rem;
-        font-weight: 700;
-        line-height: 1.45;
-      }
-
-      .feature-grid,
-      .discovery-grid {
-        display: grid;
-        gap: 1rem;
-      }
+      /* ---------- Features ---------- */
 
       .feature-grid {
+        display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1rem;
       }
 
       .feature-card {
-        padding: 1.4rem;
-        border-radius: 1.4rem;
+        padding: 1.5rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        background: var(--surface);
+        transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
       }
 
-      .feature-number {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 2.3rem;
-        height: 2.3rem;
-        border-radius: 50%;
-        background: var(--surface-strong);
-        color: var(--accent-dark);
-        font-weight: 800;
+      .feature-card:hover {
+        border-color: var(--border-strong);
+        box-shadow: var(--shadow-md);
+        transform: translateY(-2px);
+      }
+
+      .feature-icon {
+        display: inline-grid;
+        place-items: center;
+        width: 2.4rem;
+        height: 2.4rem;
+        border-radius: 9px;
+        border: 1px solid var(--border);
+        background: var(--accent-subtle);
+        color: var(--accent);
+      }
+
+      .feature-icon svg {
+        width: 1.15rem;
+        height: 1.15rem;
       }
 
       .feature-title {
-        margin: 1rem 0 0.6rem;
-        font-size: 1.18rem;
-        font-weight: 700;
+        margin: 1rem 0 0.45rem;
+        font-size: 1.06rem;
+        font-weight: 650;
+        letter-spacing: -0.01em;
       }
 
       .feature-copy {
         margin: 0;
         color: var(--text-muted);
-        line-height: 1.7;
-      }
-
-      .discovery-grid {
-        grid-template-columns: minmax(0, 1.1fr) minmax(280px, 0.9fr);
-        align-items: start;
-      }
-
-      .discovery-card {
-        padding: 1.5rem;
-        border-radius: 1.6rem;
-      }
-
-      .tag-cloud {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.7rem;
-      }
-
-      .tag {
-        display: inline-flex;
-        align-items: center;
-        min-height: 2.6rem;
-        padding: 0.65rem 1rem;
-        border-radius: 999px;
-        background: var(--surface-muted);
-        border: 1px solid rgba(223, 214, 202, 0.95);
-        color: var(--text);
         font-size: 0.94rem;
-        font-weight: 600;
+        line-height: 1.65;
       }
 
-      .list-title {
-        margin: 0 0 1rem;
-        font-size: 1.1rem;
+      /* ---------- Steps ---------- */
+
+      .steps-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1rem;
+        counter-reset: step;
+      }
+
+      .step-card {
+        position: relative;
+        padding: 1.5rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        background: var(--bg-subtle);
+      }
+
+      .step-number {
+        display: inline-grid;
+        place-items: center;
+        width: 1.9rem;
+        height: 1.9rem;
+        border-radius: 50%;
+        background: var(--accent);
+        color: #fff;
+        font-size: 0.88rem;
         font-weight: 700;
       }
 
-      .feature-list {
+      @media (prefers-color-scheme: dark) {
+        .step-number {
+          color: #0d1117;
+        }
+      }
+
+      .step-title {
+        margin: 0.9rem 0 0.4rem;
+        font-size: 1.02rem;
+        font-weight: 650;
+      }
+
+      .step-copy {
         margin: 0;
-        padding-left: 1.1rem;
         color: var(--text-muted);
+        font-size: 0.93rem;
+        line-height: 1.6;
       }
 
-      .feature-list li + li {
-        margin-top: 0.7rem;
-      }
+      /* ---------- Downloads ---------- */
 
-      .cta-card {
+      .download-layout {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) auto;
-        gap: 1.5rem;
+        grid-template-columns: minmax(0, 1.6fr) minmax(260px, 1fr);
+        gap: 1rem;
+        align-items: start;
+      }
+
+      .download-layout > *,
+      .download-aside > * {
+        min-width: 0;
+      }
+
+      .release-card {
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        background: var(--surface);
+        box-shadow: var(--shadow-sm);
+        overflow: hidden;
+      }
+
+      .release-head {
+        display: flex;
         align-items: center;
-        padding: 1.75rem;
-        border-radius: 1.75rem;
-        background:
-          linear-gradient(135deg, rgba(255, 255, 255, 0.96), rgba(248, 244, 238, 0.92)),
-          #fff;
+        flex-wrap: wrap;
+        gap: 0.6rem 0.9rem;
+        padding: 1.15rem 1.35rem;
+        border-bottom: 1px solid var(--border);
+        background: var(--bg-subtle);
       }
 
-      .cta-title {
+      .release-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.28rem 0.65rem;
+        border-radius: 999px;
+        background: rgba(26, 127, 55, 0.12);
+        color: var(--success);
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        text-transform: uppercase;
+      }
+
+      .release-badge::before {
+        content: '';
+        width: 0.42rem;
+        height: 0.42rem;
+        border-radius: 50%;
+        background: currentColor;
+      }
+
+      .release-tag {
         margin: 0;
-        font-size: clamp(1.75rem, 2.6vw, 2.4rem);
-        font-weight: 400;
-        line-height: 1.15;
+        font-family: var(--font-mono);
+        font-size: 1.08rem;
+        font-weight: 650;
+        letter-spacing: -0.01em;
       }
 
-      .cta-copy {
-        margin: 0.75rem 0 0;
+      .release-date {
+        color: var(--text-soft);
+        font-size: 0.88rem;
+      }
+
+      .release-notes-link {
+        margin-left: auto;
+        font-size: 0.88rem;
+        font-weight: 600;
+      }
+
+      .asset-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+
+      .asset-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto auto;
+        align-items: center;
+        gap: 1rem;
+        padding: 1.05rem 1.35rem;
+      }
+
+      .asset-row + .asset-row {
+        border-top: 1px solid var(--border);
+      }
+
+      .asset-name {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+        min-width: 0;
+      }
+
+      .asset-browser {
+        font-size: 0.98rem;
+        font-weight: 650;
+        letter-spacing: -0.005em;
+      }
+
+      .asset-file {
+        font-family: var(--font-mono);
         color: var(--text-muted);
+        font-size: 0.8rem;
+        overflow-wrap: anywhere;
+      }
+
+      .asset-meta {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 0.2rem;
+        min-width: 6.5rem;
+        color: var(--text-muted);
+        font-size: 0.84rem;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+
+      .asset-size {
+        font-weight: 650;
+        color: var(--text);
+      }
+
+      .asset-downloads {
+        color: var(--text-muted);
+      }
+
+      .release-foot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0.5rem 1rem;
+        padding: 0.95rem 1.35rem;
+        border-top: 1px solid var(--border);
+        background: var(--bg-subtle);
+        color: var(--text-muted);
+        font-size: 0.88rem;
+      }
+
+      .release-foot strong {
+        color: var(--text);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .release-foot a {
+        font-weight: 600;
+      }
+
+      .download-aside {
+        display: grid;
+        gap: 1rem;
+      }
+
+      .aside-card {
+        padding: 1.35rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        background: var(--surface);
+      }
+
+      .aside-title {
+        margin: 0 0 0.5rem;
+        font-size: 0.98rem;
+        font-weight: 650;
+      }
+
+      .aside-copy {
+        margin: 0;
+        color: var(--text-muted);
+        font-size: 0.9rem;
+        line-height: 1.6;
+      }
+
+      .aside-copy + .aside-copy {
+        margin-top: 0.6rem;
+      }
+
+      .aside-list {
+        margin: 0.75rem 0 0;
+        padding: 0;
+        list-style: none;
+        display: grid;
+        gap: 0.45rem;
+      }
+
+      .aside-list li {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        color: var(--text-muted);
+        font-size: 0.9rem;
+      }
+
+      .terminal {
+        max-width: 100%;
+        margin-top: 0.75rem;
+        border: 1px solid #30363d;
+        border-radius: 10px;
+        background: #0d1117;
+        overflow: hidden;
+        box-shadow: var(--shadow-sm);
+      }
+
+      .terminal-head {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.45rem 0.7rem;
+        background: #161b22;
+        border-bottom: 1px solid #30363d;
+      }
+
+      .terminal-dots {
+        display: inline-flex;
+        gap: 0.3rem;
+      }
+
+      .terminal-dots i {
+        width: 0.6rem;
+        height: 0.6rem;
+        border-radius: 50%;
+      }
+
+      .terminal-dots i:nth-child(1) {
+        background: #ff5f57;
+      }
+
+      .terminal-dots i:nth-child(2) {
+        background: #febc2e;
+      }
+
+      .terminal-dots i:nth-child(3) {
+        background: #28c840;
+      }
+
+      .terminal-title {
+        color: #8b949e;
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .terminal-copy {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        margin-left: auto;
+        padding: 0.3rem 0.6rem;
+        border: 1px solid #30363d;
+        border-radius: 6px;
+        background: #21262d;
+        color: #c9d1d9;
+        font-family: var(--font-sans);
+        font-size: 0.75rem;
+        font-weight: 650;
+        cursor: pointer;
+        transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+      }
+
+      .terminal-copy:hover {
+        background: #30363d;
+        color: #ffffff;
+      }
+
+      .terminal-copy.is-copied {
+        border-color: #238636;
+        background: #238636;
+        color: #ffffff;
+      }
+
+      .terminal-copy svg {
+        width: 0.85rem;
+        height: 0.85rem;
+      }
+
+      .terminal-body {
+        margin: 0;
+        padding: 0.75rem 0.85rem;
+        overflow-x: auto;
+      }
+
+      .terminal-body code {
+        color: #e6edf3;
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+        line-height: 1.6;
+        white-space: pre;
+      }
+
+      .terminal-prompt {
+        color: #3fb950;
+        user-select: none;
+      }
+
+      .previous-releases {
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        background: var(--surface);
+      }
+
+      .previous-releases summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 1rem 1.35rem;
+        cursor: pointer;
+        font-size: 0.95rem;
+        font-weight: 650;
+        list-style: none;
+        user-select: none;
+      }
+
+      .previous-releases summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .previous-releases summary::after {
+        content: '▾';
+        color: var(--text-soft);
+        font-size: 0.8rem;
+        transition: transform 160ms ease;
+      }
+
+      .previous-releases[open] summary::after {
+        transform: rotate(180deg);
+      }
+
+      .previous-releases[open] summary {
+        border-bottom: 1px solid var(--border);
+      }
+
+      .previous-list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .previous-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0.4rem 1rem;
+        padding: 0.8rem 1.35rem;
+        font-size: 0.9rem;
+      }
+
+      .previous-item + .previous-item {
+        border-top: 1px solid var(--border);
+      }
+
+      .previous-item a {
+        font-family: var(--font-mono);
+        font-weight: 650;
+      }
+
+      .previous-item-meta {
+        color: var(--text-soft);
+        font-size: 0.84rem;
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* ---------- Install / FAQ ---------- */
+
+      .guide-list,
+      .faq-list {
+        display: grid;
+        gap: 0.75rem;
+      }
+
+      .guide,
+      .faq-item {
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        background: var(--surface);
+        overflow: hidden;
+      }
+
+      .guide summary,
+      .faq-item summary {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 1rem 1.25rem;
+        cursor: pointer;
+        font-weight: 650;
+        font-size: 0.98rem;
+        list-style: none;
+        user-select: none;
+        transition: background-color 140ms ease;
+      }
+
+      .guide summary::-webkit-details-marker,
+      .faq-item summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .guide summary:hover,
+      .faq-item summary:hover {
+        background: var(--bg-subtle);
+      }
+
+      .guide summary::after,
+      .faq-item summary::after {
+        content: '+';
+        margin-left: auto;
+        color: var(--text-soft);
+        font-size: 1.2rem;
+        font-weight: 500;
+        line-height: 1;
+        transition: transform 160ms ease;
+      }
+
+      .guide[open] summary::after,
+      .faq-item[open] summary::after {
+        transform: rotate(45deg);
+      }
+
+      .guide[open] summary,
+      .faq-item[open] summary {
+        border-bottom: 1px solid var(--border);
+        background: var(--bg-subtle);
+      }
+
+      .guide-body,
+      .faq-body {
+        padding: 1.1rem 1.25rem 1.25rem;
+      }
+
+      .guide-body ol,
+      .faq-body {
+        color: var(--text-muted);
+        font-size: 0.94rem;
         line-height: 1.7;
       }
 
-      .cta-actions {
-        display: flex;
-        gap: 0.85rem;
-        flex-wrap: wrap;
-        justify-content: flex-end;
+      .guide-body ol {
+        margin: 0;
+        padding-left: 1.3rem;
+        display: grid;
+        gap: 0.55rem;
       }
 
-      .docs-section {
-        padding-top: 2rem;
+      .guide-body code,
+      .faq-body code,
+      .aside-copy code {
+        padding: 0.12rem 0.4rem;
+        border-radius: 5px;
+        background: var(--code-bg);
+        font-family: var(--font-mono);
+        font-size: 0.85em;
+        color: var(--text);
+        overflow-wrap: anywhere;
       }
+
+      .guide-note {
+        margin: 0.85rem 0 0;
+        padding: 0.7rem 0.9rem;
+        border-left: 3px solid var(--accent);
+        border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+        background: var(--accent-subtle);
+        color: var(--text-muted);
+        font-size: 0.88rem;
+        line-height: 1.6;
+      }
+
+      /* ---------- Documentation (README) ---------- */
 
       .docs-card {
-        padding: 1.5rem;
-        border-radius: 1.85rem;
-      }
-
-      .docs-header {
-        display: flex;
-        align-items: end;
-        justify-content: space-between;
-        gap: 1.5rem;
-        margin-bottom: 1.5rem;
-      }
-
-      .docs-actions {
-        display: flex;
-        gap: 0.7rem;
-        flex-wrap: wrap;
-      }
-
-      .docs-pill {
-        display: inline-flex;
-        align-items: center;
-        min-height: 2.35rem;
-        padding: 0.55rem 0.9rem;
-        border-radius: 999px;
-        background: var(--surface-muted);
-        border: 1px solid rgba(223, 214, 202, 0.95);
-        color: var(--text-muted);
-        font-size: 0.92rem;
-        font-weight: 600;
+        padding: clamp(1.25rem, 3vw, 2.5rem);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        background: var(--surface);
       }
 
       .markdown-body {
@@ -712,46 +1153,37 @@
       .markdown-body h4,
       .markdown-body h5,
       .markdown-body h6 {
-        color: var(--text);
-        letter-spacing: -0.03em;
+        letter-spacing: -0.02em;
+        line-height: 1.2;
       }
 
       .markdown-body h1 {
-        font-size: clamp(2.1rem, 4vw, 3.4rem);
-        line-height: 1.08;
+        font-size: clamp(1.9rem, 4vw, 2.8rem);
         margin-bottom: 1rem;
       }
 
       .markdown-body h2 {
-        margin-top: 2.8rem;
-        padding-top: 1.25rem;
-        border-top: 1px solid rgba(223, 214, 202, 0.95);
-        font-size: clamp(1.55rem, 2.4vw, 2rem);
+        margin-top: 2.6rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--border);
+        font-size: clamp(1.4rem, 2.4vw, 1.75rem);
       }
 
       .markdown-body h3 {
-        margin-top: 1.9rem;
-        font-size: 1.28rem;
+        margin-top: 1.8rem;
+        font-size: 1.2rem;
       }
 
       .markdown-body p,
       .markdown-body li {
         color: var(--text-muted);
-        font-size: 1rem;
-        line-height: 1.8;
+        font-size: 0.98rem;
+        line-height: 1.75;
       }
 
       .markdown-body > p:first-of-type {
         color: var(--text);
-        font-size: 1.08rem;
-      }
-
-      .markdown-body a {
-        color: var(--accent);
-      }
-
-      .markdown-body a:hover {
-        color: var(--accent-dark);
+        font-size: 1.06rem;
       }
 
       .markdown-body strong {
@@ -760,209 +1192,970 @@
 
       .markdown-body img {
         height: auto;
-        margin: 2rem auto;
-        border-radius: 1.4rem;
-        border: 1px solid rgba(223, 214, 202, 0.95);
-        box-shadow: var(--shadow-soft);
+        margin: 1.75rem auto;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow-md);
       }
 
       .markdown-body pre {
-        padding: 1.15rem 1.2rem;
+        padding: 1rem 1.15rem;
         overflow-x: auto;
-        border-radius: 1rem;
-        background: #1f2933;
-        color: #f3f4f6;
-        border: 1px solid rgba(29, 34, 38, 0.08);
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border);
+        background: var(--code-bg);
+        font-size: 0.88rem;
       }
 
-      .markdown-body code {
-        color: inherit;
+      .markdown-body pre code {
+        color: var(--text);
+        background: none;
+        padding: 0;
       }
 
       .markdown-body :not(pre) > code {
-        background: rgba(10, 102, 194, 0.08);
-        padding: 0.18rem 0.42rem;
-        border-radius: 0.45rem;
+        background: var(--code-bg);
+        padding: 0.15rem 0.42rem;
+        border-radius: 5px;
+        font-size: 0.87em;
+        overflow-wrap: anywhere;
       }
 
       .markdown-body blockquote {
-        margin: 1.6rem 0;
-        padding: 1rem 1.15rem 1rem 1.2rem;
-        border-left: 4px solid var(--accent);
-        border-radius: 0.9rem;
-        background: var(--surface-muted);
-        color: var(--text-soft);
+        margin: 1.5rem 0;
+        padding: 0.9rem 1.1rem;
+        border-left: 3px solid var(--accent);
+        border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+        background: var(--bg-subtle);
+        color: var(--text-muted);
       }
 
       .markdown-body hr {
         border: 0;
-        border-top: 1px solid rgba(223, 214, 202, 0.95);
-        margin: 2.5rem 0;
+        border-top: 1px solid var(--border);
+        margin: 2.25rem 0;
       }
 
       .markdown-body table {
         width: 100%;
         margin-bottom: 1.5rem;
         border-collapse: collapse;
-        overflow: hidden;
+        font-size: 0.94rem;
       }
 
       .markdown-body th,
       .markdown-body td {
-        padding: 0.8rem;
-        border: 1px solid rgba(223, 214, 202, 0.95);
+        padding: 0.7rem 0.8rem;
+        border: 1px solid var(--border);
+        text-align: left;
       }
 
       .markdown-body th {
-        background: var(--surface-muted);
+        background: var(--bg-subtle);
+        font-weight: 650;
       }
 
       .markdown-body ul,
       .markdown-body ol {
-        padding-left: 1.25rem;
+        padding-left: 1.35rem;
       }
 
       .markdown-body li + li {
-        margin-top: 0.45rem;
+        margin-top: 0.4rem;
       }
 
-      :is(a, button, summary, [tabindex]):focus-visible {
-        outline: 3px solid rgba(10, 102, 194, 0.35);
-        outline-offset: 3px;
-      }
+      /* ---------- Footer ---------- */
 
       .site-footer {
-        padding: 0 0 2rem;
+        border-top: 1px solid var(--border);
+        padding: 1.75rem 0 2.25rem;
+        background: var(--bg-subtle);
+      }
+
+      .footer-grid {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 1rem 2rem;
       }
 
       .footer-copy {
         color: var(--text-soft);
-        font-size: 0.92rem;
+        font-size: 0.88rem;
+        line-height: 1.6;
       }
 
-      @media (max-width: 991px) {
-        .hero-grid,
-        .feature-grid,
-        .discovery-grid,
-        .trust-strip,
-        .cta-card {
-          grid-template-columns: 1fr;
-        }
-
-        .docs-header,
-        .topbar {
-          align-items: start;
-          flex-direction: column;
-        }
-
-        .site-nav,
-        .cta-actions {
-          justify-content: flex-start;
-        }
-
-        .hero-copy {
-          max-width: none;
-        }
+      .footer-copy strong {
+        color: var(--text);
+        font-weight: 650;
       }
 
-      @media (max-width: 767px) {
-        .container {
-          width: min(100% - 1rem, 1120px);
-        }
+      .footer-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem 1.25rem;
+        font-size: 0.88rem;
+        font-weight: 600;
+      }
 
-        .site-header {
-          padding-top: 0.85rem;
-        }
+      /* ---------- Responsive ---------- */
 
+      @media (max-width: 960px) {
         .hero {
-          padding-top: 1rem;
+          padding: 3.25rem 0 2.5rem;
         }
 
-        .hero-title {
-          font-size: 2.5rem;
+        .hero-grid {
+          grid-template-columns: 1fr;
+          gap: 2.25rem;
         }
 
-        .hero-description,
-        .section-description,
-        .feature-copy,
-        .cta-copy,
-        .markdown-body p,
-        .markdown-body li {
-          font-size: 0.98rem;
+        .hero-visual {
+          padding: 1.25rem;
         }
 
-        .panel-metrics {
+        .stats-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .feature-grid,
+        .steps-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .download-layout {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 720px) {
+        .nav-link {
+          display: none;
+        }
+
+        .container {
+          width: min(100% - 1.75rem, 1080px);
+        }
+
+        .section {
+          padding: 2.75rem 0;
+        }
+
+        .stats-grid,
+        .feature-grid,
+        .steps-grid {
           grid-template-columns: 1fr;
         }
 
-        .hero-panel,
-        .docs-card,
-        .feature-card,
-        .discovery-card,
-        .cta-card,
-        .trust-card {
-          border-radius: 1.3rem;
+        .asset-row {
+          grid-template-columns: minmax(0, 1fr) auto;
+          gap: 0.75rem;
         }
 
-        .docs-card,
-        .discovery-card,
-        .feature-card,
-        .cta-card {
-          padding: 1.2rem;
+        .asset-meta {
+          grid-column: 1 / -1;
+          flex-direction: row;
+          justify-content: space-between;
+          min-width: 0;
+        }
+
+        .release-notes-link {
+          margin-left: 0;
         }
       }
     </style>
   </head>
-  <body>
-    {% capture optimized_screenshot_attrs %}src="{{ site.baseurl }}/assets/screenshots/extension.png" alt="Screenshot of the extension and hidden jobs" width="357" height="435" loading="lazy" decoding="async"{% endcapture %}
+  <body data-repo="{{ site.repository_url | remove: 'https://github.com/' }}">
+    {% capture optimized_screenshot_attrs %}src="{{ site.baseurl }}/assets/screenshots/extension.png" alt="Screenshot of the extension popup and hidden job cards" width="357" height="435" loading="lazy" decoding="async"{% endcapture %}
     {% assign rendered_content = content
       | replace: 'src="https://raw.githubusercontent.com/sametcn99/linkedin-hide-viewed-jobs/refs/heads/master/assets/screenshots/extension.png" alt="Screenshot of the extension and hidden jobs"', optimized_screenshot_attrs
       | replace: 'src="https://raw.githubusercontent.com/sametcn99/linkedin-hide-viewed-jobs/main/assets/screenshots/extension.png" alt="Screenshot of the extension and hidden jobs"', optimized_screenshot_attrs
     %}
-    <div class="site-shell">
-      <header class="site-header">
-        <div class="container topbar">
-          <a class="brand" href="{{ site.baseurl }}/" aria-label="{{ site.title }}">
-            <span class="brand-mark">in</span>
-            <span class="brand-copy">
-              <span class="brand-name">{{ site.title }}</span>
-            </span>
-          </a>
-          <nav class="site-nav" aria-label="Primary">
-            <a class="nav-link" href="#features">Features</a>
-            <a class="nav-link" href="#documentation">Documentation</a>
-            <a class="nav-link" href="{{ site.repository_url }}/issues">Issues</a>
-            <a class="nav-button" href="{{ site.baseurl }}/#installation">Install</a>
-          </nav>
-        </div>
-      </header>
+    <header class="site-header">
+      <div class="container topbar">
+        <a class="brand" href="{{ site.baseurl }}/" aria-label="{{ site.title }} home">
+          <span class="brand-mark" aria-hidden="true">in</span>
+          <span class="brand-name">{{ site.title }}</span>
+        </a>
+        <nav class="site-nav" aria-label="Primary">
+          <a class="nav-link" href="#features">Features</a>
+          <a class="nav-link" href="#download">Downloads</a>
+          <a class="nav-link" href="#install">Install</a>
+          <a class="nav-link" href="#faq">FAQ</a>
+          <a class="nav-link" href="#documentation">Docs</a>
+          <a class="nav-cta" href="{{ site.repository_url }}" target="_blank" rel="noopener">
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path
+                d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"
+              />
+            </svg>
+            GitHub</a
+          >
+        </nav>
+      </div>
+    </header>
 
-      <main class="site-main">
-        <section class="section docs-section" id="documentation">
-          <div class="container">
-            <div class="docs-card">
-              <div class="docs-header">
-                <div class="section-header">
-                  <span class="section-kicker">Documentation</span>
-                  <p class="section-description">
-                    Install steps, supported languages, usage notes, and project links remain markdown-driven
-                    so the public page and repository docs do not drift apart.
-                  </p>
-                </div>
-              </div>
-              <div class="markdown-body">{{ rendered_content }}</div>
+    <main>
+      <section class="hero">
+        <div class="container hero-grid">
+          <div>
+            <span class="eyebrow"><span class="dot" aria-hidden="true"></span> Open source · MIT License</span>
+            <h1 class="hero-title">A cleaner LinkedIn Jobs feed, <span class="accent">automatically</span>.</h1>
+            <p class="hero-lead">
+              Hide or highlight job postings you have already viewed. Built for LinkedIn's fast,
+              single-page interface — with keyword rules, color-coded states, and a scroll guard
+              that keeps detection accurate.
+            </p>
+            <div class="hero-actions">
+              <a class="button button-primary" href="#download">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M8 2v8m0 0 3.5-3.5M8 10 4.5 6.5" />
+                  <path d="M2.5 12.5h11" />
+                </svg>
+                Download latest build</a
+              >
+              <a class="button button-secondary" href="{{ site.repository_url }}" target="_blank" rel="noopener">View on GitHub</a>
+            </div>
+            <div class="hero-meta">
+              <span>
+                <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M6 2a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm-5 4a5 5 0 0 1 9.17-2.76A5 5 0 0 1 13.5 12H6A5 5 0 0 1 1 8Z"/></svg>
+                Chrome, Edge, Firefox &amp; Chromium</span
+              >
+              <span>
+                <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1 3 3v4c0 3.35 2.11 6.28 5 7 2.89-.72 5-3.65 5-7V3L8 1Zm2.7 4.7-3.2 3.2a1 1 0 0 1-1.4 0L4.3 7.1l1.4-1.4 1 1 2.5-2.5 1.5 1.5Z"/></svg>
+                100% local, no tracking</span
+              >
+              <span>
+                <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0a8 8 0 1 0 8 8A8 8 0 0 0 8 0Zm3.5 4.5-1.7 4.1a1 1 0 0 1-.52.52l-4.1 1.7a.4.4 0 0 1-.52-.52l1.7-4.1a1 1 0 0 1 .52-.52l4.1-1.7a.4.4 0 0 1 .52.52Z"/></svg>
+                Built-in update checks</span
+              >
             </div>
           </div>
-        </section>
-      </main>
+          <figure class="hero-visual">
+            <img
+              src="{{ site.baseurl }}/assets/screenshots/extension.png"
+              alt="The extension popup showing hide and highlight controls for viewed LinkedIn jobs"
+              width="357"
+              height="435"
+            />
+            <figcaption>Extension popup — hide, highlight, keywords &amp; scroll guard</figcaption>
+          </figure>
+        </div>
+      </section>
 
-      <footer class="site-footer">
+      <section class="section stats" aria-label="At a glance">
         <div class="container">
-          <div class="footer-copy">
-            {{ site.title }} is an independent repository experience for a LinkedIn Jobs browser extension.
+          <div class="stats-grid">
+            <div class="stat">
+              <span class="stat-value">4 browser builds</span>
+              <span class="stat-label">Chrome, Edge, Firefox, Chromium</span>
+            </div>
+            <div class="stat">
+              <span class="stat-value">MIT licensed</span>
+              <span class="stat-label">Free, forever, open source</span>
+            </div>
+            <div class="stat">
+              <span class="stat-value">Zero telemetry</span>
+              <span class="stat-label">Runs entirely on your machine</span>
+            </div>
+            <div class="stat">
+              <span class="stat-value">CI releases</span>
+              <span class="stat-label">Signed builds via GitHub Actions</span>
+            </div>
           </div>
         </div>
-      </footer>
-    </div>
+      </section>
+
+      <section class="section" id="features">
+        <div class="container">
+          <header class="section-header">
+            <span class="section-kicker">Features</span>
+            <h2 class="section-title">Everything you need to cut through the noise</h2>
+            <p class="section-description">
+              The extension watches the LinkedIn Jobs feed as you browse and processes every card
+              the moment it renders — no manual refreshing, no page reloads.
+            </p>
+          </header>
+          <div class="feature-grid">
+            <article class="feature-card">
+              <span class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M2 4.5C2 3.12 4.46 2 7.5 2S13 3.12 13 4.5v7c0 1.38-2.46 2.5-5.5 2.5S2 12.88 2 11.5v-7Z" />
+                  <path d="M2 4.5C2 5.88 4.46 7 7.5 7S13 5.88 13 4.5M2 8c0 1.38 2.46 2.5 5.5 2.5S13 9.38 13 8" />
+                </svg>
+              </span>
+              <h3 class="feature-title">Hide or highlight viewed jobs</h3>
+              <p class="feature-copy">
+                Postings you have already opened fade out of the feed or get a color overlay, so
+                fresh opportunities stand out the second you scroll.
+              </p>
+            </article>
+            <article class="feature-card">
+              <span class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M2 13.5 6.5 9l2.5 2.5L14 6.5" />
+                  <path d="M14 10V6.5h-3.5" />
+                </svg>
+              </span>
+              <h3 class="feature-title">Applied, active &amp; keyword states</h3>
+              <p class="feature-copy">
+                Applied and currently active postings get their own highlight colors, and custom
+                keyword rules catch the roles you are tracking — green, amber, blue and purple at a
+                glance.
+              </p>
+            </article>
+            <article class="feature-card">
+              <span class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M8 2.5V10m0 0 2.5-2.5M8 10 5.5 7.5" />
+                  <path d="M2.5 12.5v1h11v-1" />
+                </svg>
+              </span>
+              <h3 class="feature-title">Scroll Guard</h3>
+              <p class="feature-copy">
+                Blazing through a feed full of viewed cards triggers a smart cooldown, preventing
+                accidental rapid scrolling while detection catches up with lazy-loaded content.
+              </p>
+            </article>
+            <article class="feature-card">
+              <span class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="8" cy="8" r="6" />
+                  <path d="M2 8h12M8 2c1.8 1.6 2.7 3.7 2.7 6S9.8 12.4 8 14 5.3 10.3 5.3 8 6.2 3.6 8 2Z" />
+                </svg>
+              </span>
+              <h3 class="feature-title">Built for LinkedIn's SPA</h3>
+              <p class="feature-copy">
+                Route changes, lazy-rendered cards and dynamic updates are handled through polling
+                and mutation observers — the feed keeps working exactly as LinkedIn ships it.
+              </p>
+            </article>
+            <article class="feature-card">
+              <span class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4.5 6a3.5 3.5 0 0 1 7 0v5a3.5 3.5 0 0 1-7 0V6Z" />
+                  <path d="M4.5 8.5h7M8 2.5V1.5" />
+                </svg>
+              </span>
+              <h3 class="feature-title">Custom keywords &amp; colors</h3>
+              <p class="feature-copy">
+                Persistent settings with configurable highlight colors and opacity. Export and
+                import your whole setup as JSON to move it between browsers or machines.
+              </p>
+            </article>
+            <article class="feature-card">
+              <span class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 2.5h6M3.5 5.5h9M2.5 8.5h11" transform="translate(0 2.5)" />
+                  <path d="M2.5 8.5v3a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2v-3" transform="translate(0 -2)" />
+                  <path d="M8 8.5v5" />
+                </svg>
+              </span>
+              <h3 class="feature-title">Private by design</h3>
+              <p class="feature-copy">
+                Everything runs locally and settings live in <code>chrome.storage.local</code>. No
+                analytics, no tracking — the only network request is an optional GitHub release
+                check.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="how-it-works">
+        <div class="container">
+          <header class="section-header">
+            <span class="section-kicker">How it works</span>
+            <h2 class="section-title">Up and running in under a minute</h2>
+          </header>
+          <div class="steps-grid">
+            <article class="step-card">
+              <span class="step-number" aria-hidden="true">1</span>
+              <h3 class="step-title">Download the build</h3>
+              <p class="step-copy">
+                Grab the zip for your browser from the latest GitHub release — the links below
+                always point to the newest version.
+              </p>
+            </article>
+            <article class="step-card">
+              <span class="step-number" aria-hidden="true">2</span>
+              <h3 class="step-title">Load it in developer mode</h3>
+              <p class="step-copy">
+                Unzip the archive and load the folder as an unpacked extension. Step-by-step
+                guides for every browser are below.
+              </p>
+            </article>
+            <article class="step-card">
+              <span class="step-number" aria-hidden="true">3</span>
+              <h3 class="step-title">Browse LinkedIn Jobs</h3>
+              <p class="step-copy">
+                Open the jobs feed and keep scrolling. Viewed cards hide or highlight themselves
+                automatically — toggle anything from the popup.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="download">
+        <div class="container">
+          <header class="section-header">
+            <span class="section-kicker">Downloads</span>
+            <h2 class="section-title">Get the latest release</h2>
+            <p class="section-description">
+              Every release is built and packaged by GitHub Actions for four browsers. The buttons
+              below always download the newest version — sizes and download counts load live from
+              GitHub.
+            </p>
+          </header>
+          <div class="download-layout">
+            <div class="release-card" data-release-card>
+              <div class="release-head">
+                <span class="release-badge">Latest</span>
+                <h3 class="release-tag" data-release-tag>Latest release</h3>
+                <span class="release-date" data-release-date></span>
+                <a
+                  class="release-notes-link"
+                  data-release-notes
+                  href="{{ site.repository_url }}/releases"
+                  target="_blank"
+                  rel="noopener"
+                  >Release notes ↗</a
+                >
+              </div>
+              <ul class="asset-list">
+                <li class="asset-row" data-asset="chrome">
+                  <span class="asset-name">
+                    <span class="asset-browser">Google Chrome</span>
+                    <span class="asset-file">linkedin-hide-viewed-jobs-chrome.zip</span>
+                  </span>
+                  <span class="asset-meta">
+                    <span class="asset-size" data-asset-size></span>
+                    <span class="asset-downloads" data-asset-downloads></span>
+                  </span>
+                  <a
+                    class="button button-primary button-sm"
+                    href="{{ site.repository_url }}/releases/latest/download/linkedin-hide-viewed-jobs-chrome.zip"
+                  >
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M8 2v8m0 0 3.5-3.5M8 10 4.5 6.5" />
+                      <path d="M2.5 12.5h11" />
+                    </svg>
+                    Download</a
+                  >
+                </li>
+                <li class="asset-row" data-asset="edge">
+                  <span class="asset-name">
+                    <span class="asset-browser">Microsoft Edge</span>
+                    <span class="asset-file">linkedin-hide-viewed-jobs-edge.zip</span>
+                  </span>
+                  <span class="asset-meta">
+                    <span class="asset-size" data-asset-size></span>
+                    <span class="asset-downloads" data-asset-downloads></span>
+                  </span>
+                  <a
+                    class="button button-primary button-sm"
+                    href="{{ site.repository_url }}/releases/latest/download/linkedin-hide-viewed-jobs-edge.zip"
+                  >
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M8 2v8m0 0 3.5-3.5M8 10 4.5 6.5" />
+                      <path d="M2.5 12.5h11" />
+                    </svg>
+                    Download</a
+                  >
+                </li>
+                <li class="asset-row" data-asset="firefox">
+                  <span class="asset-name">
+                    <span class="asset-browser">Mozilla Firefox</span>
+                    <span class="asset-file">linkedin-hide-viewed-jobs-firefox.zip</span>
+                  </span>
+                  <span class="asset-meta">
+                    <span class="asset-size" data-asset-size></span>
+                    <span class="asset-downloads" data-asset-downloads></span>
+                  </span>
+                  <a
+                    class="button button-primary button-sm"
+                    href="{{ site.repository_url }}/releases/latest/download/linkedin-hide-viewed-jobs-firefox.zip"
+                  >
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M8 2v8m0 0 3.5-3.5M8 10 4.5 6.5" />
+                      <path d="M2.5 12.5h11" />
+                    </svg>
+                    Download</a
+                  >
+                </li>
+                <li class="asset-row" data-asset="chromium">
+                  <span class="asset-name">
+                    <span class="asset-browser">Chromium · Helium · Brave · Opera · Vivaldi</span>
+                    <span class="asset-file">linkedin-hide-viewed-jobs-chromium.zip</span>
+                  </span>
+                  <span class="asset-meta">
+                    <span class="asset-size" data-asset-size></span>
+                    <span class="asset-downloads" data-asset-downloads></span>
+                  </span>
+                  <a
+                    class="button button-primary button-sm"
+                    href="{{ site.repository_url }}/releases/latest/download/linkedin-hide-viewed-jobs-chromium.zip"
+                  >
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M8 2v8m0 0 3.5-3.5M8 10 4.5 6.5" />
+                      <path d="M2.5 12.5h11" />
+                    </svg>
+                    Download</a
+                  >
+                </li>
+              </ul>
+              <div class="release-foot">
+                <span data-release-total>
+                  File sizes and download counts appear when GitHub responds.
+                </span>
+                <a href="{{ site.repository_url }}/releases" target="_blank" rel="noopener"
+                  >Browse all releases ↗</a
+                >
+              </div>
+            </div>
+            <aside class="download-aside">
+              <div class="aside-card">
+                <h3 class="aside-title">Direct links, always current</h3>
+                <p class="aside-copy">
+                  These buttons use GitHub's permanent <code>releases/latest/download</code> URLs,
+                  so they never go stale — bookmark the page and skip searching for the right
+                  build.
+                </p>
+                <p class="aside-copy">
+                  Prefer the terminal? Pull the latest Chrome build with:
+                </p>
+                <div
+                  class="terminal"
+                  data-command="curl -LO {{ site.repository_url }}/releases/latest/download/linkedin-hide-viewed-jobs-chrome.zip"
+                >
+                  <div class="terminal-head">
+                    <span class="terminal-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                    <span class="terminal-title">Terminal</span>
+                    <button class="terminal-copy" type="button" data-copy-command>
+                      <svg
+                        viewBox="0 0 16 16"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.5"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <rect x="5.5" y="5.5" width="8" height="8" rx="1.5" />
+                        <path
+                          d="M10.5 5.5v-2A1.5 1.5 0 0 0 9 2H4a1.5 1.5 0 0 0-1.5 1.5V9A1.5 1.5 0 0 0 4 10.5h1.5"
+                        />
+                      </svg>
+                      <span data-copy-label>Copy</span>
+                    </button>
+                  </div>
+                  <pre class="terminal-body"><code><span class="terminal-prompt">$</span> curl -LO {{ site.repository_url }}/releases/latest/download/linkedin-hide-viewed-jobs-chrome.zip</code></pre>
+                </div>
+              </div>
+              <div class="aside-card">
+                <h3 class="aside-title">Verify &amp; install</h3>
+                <p class="aside-copy">
+                  Every zip is produced by the public
+                  <a href="{{ site.repository_url }}/actions" target="_blank" rel="noopener"
+                    >Release workflow</a
+                  >
+                  from the tagged commit. Follow the
+                  <a href="#install">install guides</a> to load it in developer mode.
+                </p>
+              </div>
+              <details class="previous-releases" data-previous-releases hidden>
+                <summary>Previous releases</summary>
+                <ul class="previous-list"></ul>
+              </details>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="install">
+        <div class="container">
+          <header class="section-header">
+            <span class="section-kicker">Installation</span>
+            <h2 class="section-title">Load the extension in your browser</h2>
+            <p class="section-description">
+              The extension is distributed as an unpacked build through GitHub Releases, so it
+              installs in developer mode. Pick your browser below.
+            </p>
+          </header>
+          <div class="guide-list">
+            <details class="guide" open>
+              <summary>Google Chrome</summary>
+              <div class="guide-body">
+                <ol>
+                  <li>Download and unzip <code>linkedin-hide-viewed-jobs-chrome.zip</code>.</li>
+                  <li>Open <code>chrome://extensions</code>.</li>
+                  <li>Enable <strong>Developer mode</strong> (top-right toggle).</li>
+                  <li>Click <strong>Load unpacked</strong> and select the unzipped folder.</li>
+                </ol>
+                <p class="guide-note">
+                  Keep the folder on disk — Chrome loads the extension from that location. Pin the
+                  icon for one-click access to the popup.
+                </p>
+              </div>
+            </details>
+            <details class="guide">
+              <summary>Microsoft Edge</summary>
+              <div class="guide-body">
+                <ol>
+                  <li>Download and unzip <code>linkedin-hide-viewed-jobs-edge.zip</code>.</li>
+                  <li>Open <code>edge://extensions</code>.</li>
+                  <li>Enable <strong>Developer mode</strong> (left sidebar toggle).</li>
+                  <li>Click <strong>Load unpacked</strong> and select the unzipped folder.</li>
+                </ol>
+              </div>
+            </details>
+            <details class="guide">
+              <summary>Mozilla Firefox</summary>
+              <div class="guide-body">
+                <ol>
+                  <li>Download and unzip <code>linkedin-hide-viewed-jobs-firefox.zip</code>.</li>
+                  <li>Open <code>about:debugging#/runtime/this-firefox</code>.</li>
+                  <li>Click <strong>Load Temporary Add-on…</strong>.</li>
+                  <li>Select the <code>manifest.json</code> inside the unzipped folder.</li>
+                </ol>
+                <p class="guide-note">
+                  Temporary add-ons are removed when Firefox restarts — reload it after each
+                  browser restart, or use a dedicated profile for job hunting.
+                </p>
+              </div>
+            </details>
+            <details class="guide">
+              <summary>Chromium, Helium, Brave, Opera, Vivaldi</summary>
+              <div class="guide-body">
+                <ol>
+                  <li>Download and unzip <code>linkedin-hide-viewed-jobs-chromium.zip</code>.</li>
+                  <li>
+                    Open your browser's extensions page (<code>chrome://extensions</code>,
+                    <code>brave://extensions</code>, <code>opera://extensions</code> or
+                    <code>vivaldi://extensions</code>).
+                  </li>
+                  <li>Enable <strong>Developer mode</strong>.</li>
+                  <li>Click <strong>Load unpacked</strong> and select the unzipped folder.</li>
+                </ol>
+              </div>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="faq">
+        <div class="container">
+          <header class="section-header">
+            <span class="section-kicker">FAQ</span>
+            <h2 class="section-title">Frequently asked questions</h2>
+          </header>
+          <div class="faq-list">
+            <details class="faq-item">
+              <summary>Is it available on the Chrome Web Store?</summary>
+              <div class="faq-body">
+                <p>
+                  Not yet — the extension is currently distributed through GitHub Releases as an
+                  unpacked build. Install it via your browser's developer mode using the guides
+                  above.
+                </p>
+              </div>
+            </details>
+            <details class="faq-item">
+              <summary>Is my data collected?</summary>
+              <div class="faq-body">
+                <p>
+                  No. The extension runs entirely in your browser, stores settings in
+                  <code>chrome.storage.local</code>, and sends nothing anywhere. The only network
+                  request is an optional update check against the GitHub Releases API.
+                </p>
+              </div>
+            </details>
+            <details class="faq-item">
+              <summary>How do updates work?</summary>
+              <div class="faq-body">
+                <p>
+                  The popup periodically checks for new GitHub releases and tells you when one is
+                  available. To update, download the new zip, replace the unpacked folder, and
+                  reload the extension on the extensions page.
+                </p>
+              </div>
+            </details>
+            <details class="faq-item">
+              <summary>Can I see the jobs again after they are hidden?</summary>
+              <div class="faq-body">
+                <p>
+                  Yes. Nothing is deleted — hidden cards are only collapsed in the feed. Toggle
+                  “show hidden” from the extension popup at any time to bring them back.
+                </p>
+              </div>
+            </details>
+            <details class="faq-item">
+              <summary>Which parts of LinkedIn does it support?</summary>
+              <div class="faq-body">
+                <p>
+                  The jobs feed and search results, including LinkedIn's single-page navigation,
+                  lazy-loaded cards and dynamically injected recommendations. Detection runs as
+                  the DOM changes, so no manual refresh is needed.
+                </p>
+              </div>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="documentation">
+        <div class="container">
+          <header class="section-header">
+            <span class="section-kicker">Documentation</span>
+            <h2 class="section-title">From the README</h2>
+            <p class="section-description">
+              This section renders <code>README.md</code> straight from the repository, so the
+              page and the docs never drift apart.
+            </p>
+          </header>
+          <div class="docs-card">
+            <div class="markdown-body">{{ rendered_content }}</div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-grid">
+        <p class="footer-copy">
+          <strong>{{ site.title }}</strong> — built by
+          <a href="https://github.com/{{ site.author }}" target="_blank" rel="noopener"
+            >{{ site.author }}</a
+          >. MIT-licensed; not affiliated with LinkedIn.
+        </p>
+        <nav class="footer-links" aria-label="Footer">
+          <a href="{{ site.repository_url }}" target="_blank" rel="noopener">GitHub</a>
+          <a href="{{ site.repository_url }}/releases" target="_blank" rel="noopener">Releases</a>
+          <a href="{{ site.repository_url }}/issues" target="_blank" rel="noopener">Issues</a>
+          <a href="{{ site.repository_url }}/blob/master/LICENSE" target="_blank" rel="noopener"
+            >License</a
+          >
+        </nav>
+      </div>
+    </footer>
+
+    <script>
+      (function () {
+        'use strict';
+
+        var repo = document.body.getAttribute('data-repo');
+        if (!repo || typeof window.fetch !== 'function') return;
+
+        var CACHE_KEY = 'lhvj:releases:v1';
+        var TTL_MS = 60 * 60 * 1000;
+
+        function minifyRelease(release) {
+          return {
+            tag: release.tag_name,
+            url: release.html_url,
+            publishedAt: release.published_at,
+            assets: (release.assets || []).map(function (asset) {
+              return {
+                name: asset.name,
+                size: asset.size,
+                downloads: asset.download_count,
+              };
+            }),
+          };
+        }
+
+        function totalDownloads(release) {
+          return release.assets.reduce(function (sum, asset) {
+            return sum + (asset.downloads || 0);
+          }, 0);
+        }
+
+        function formatBytes(bytes) {
+          if (typeof bytes !== 'number' || Number.isNaN(bytes)) return '';
+          if (bytes < 1024) return bytes + ' B';
+          if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+          return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+        }
+
+        function formatCount(count) {
+          if (typeof count !== 'number' || Number.isNaN(count)) return '';
+          return count.toLocaleString('en-US');
+        }
+
+        function formatDate(iso) {
+          if (!iso) return '';
+          var date = new Date(iso);
+          if (Number.isNaN(date.getTime())) return '';
+          return date.toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric',
+          });
+        }
+
+        function apply(list) {
+          if (!Array.isArray(list) || list.length === 0) return;
+          var latest = list[0];
+
+          var tag = document.querySelector('[data-release-tag]');
+          if (tag) tag.textContent = latest.tag;
+
+          var date = document.querySelector('[data-release-date]');
+          if (date && latest.publishedAt) date.textContent = 'Published ' + formatDate(latest.publishedAt);
+
+          var notes = document.querySelector('[data-release-notes]');
+          if (notes && latest.url) notes.setAttribute('href', latest.url);
+
+          var rows = document.querySelectorAll('[data-asset]');
+          Array.prototype.forEach.call(rows, function (row) {
+            var slug = row.getAttribute('data-asset');
+            var suffix = '-' + slug + '.zip';
+            var asset = null;
+            for (var i = 0; i < latest.assets.length; i += 1) {
+              if (latest.assets[i].name && latest.assets[i].name.indexOf(suffix, latest.assets[i].name.length - suffix.length) !== -1) {
+                asset = latest.assets[i];
+                break;
+              }
+            }
+            if (!asset) return;
+            var size = row.querySelector('[data-asset-size]');
+            if (size) size.textContent = formatBytes(asset.size);
+            var downloads = row.querySelector('[data-asset-downloads]');
+            if (downloads) {
+              downloads.textContent = asset.downloads > 0
+                ? formatCount(asset.downloads) + ' downloads'
+                : '';
+            }
+          });
+
+          var total = document.querySelector('[data-release-total]');
+          if (total) {
+            total.innerHTML = '';
+            var strong = document.createElement('strong');
+            strong.textContent = formatCount(totalDownloads(latest));
+            total.appendChild(strong);
+            total.appendChild(document.createTextNode(' downloads for ' + latest.tag));
+          }
+
+          var previousWrap = document.querySelector('[data-previous-releases]');
+          if (previousWrap && list.length > 1) {
+            var listEl = previousWrap.querySelector('.previous-list');
+            if (listEl) {
+              listEl.innerHTML = '';
+              list.slice(1, 6).forEach(function (release) {
+                var item = document.createElement('li');
+                item.className = 'previous-item';
+                var link = document.createElement('a');
+                link.href = release.url;
+                link.target = '_blank';
+                link.rel = 'noopener';
+                link.textContent = release.tag;
+                var meta = document.createElement('span');
+                meta.className = 'previous-item-meta';
+                meta.textContent =
+                  formatDate(release.publishedAt) + ' · ' + formatCount(totalDownloads(release)) + ' downloads';
+                item.appendChild(link);
+                item.appendChild(meta);
+                listEl.appendChild(item);
+              });
+              previousWrap.hidden = false;
+            }
+          }
+        }
+
+        function readCache() {
+          try {
+            var raw = window.localStorage.getItem(CACHE_KEY);
+            if (!raw) return null;
+            var cache = JSON.parse(raw);
+            if (!cache || !cache.t || Date.now() - cache.t > TTL_MS) return null;
+            return cache.d;
+          } catch (error) {
+            return null;
+          }
+        }
+
+        function writeCache(list) {
+          try {
+            window.localStorage.setItem(
+              CACHE_KEY,
+              JSON.stringify({ t: Date.now(), d: list })
+            );
+          } catch (error) {
+            /* storage unavailable — skip caching */
+          }
+        }
+
+        var cached = readCache();
+        if (cached) apply(cached);
+
+        window
+          .fetch('https://api.github.com/repos/' + repo + '/releases?per_page=6')
+          .then(function (response) {
+            if (!response.ok) throw new Error('GitHub API ' + response.status);
+            return response.json();
+          })
+          .then(function (releases) {
+            if (!Array.isArray(releases) || releases.length === 0) return;
+            var list = releases.map(minifyRelease);
+            apply(list);
+            writeCache(list);
+          })
+          .catch(function () {
+            /* keep static fallback links — they always point to the latest release */
+          });
+      })();
+
+      (function () {
+        'use strict';
+
+        var terminal = document.querySelector('[data-command]');
+        var button = document.querySelector('[data-copy-command]');
+        if (!terminal || !button) return;
+
+        var label = button.querySelector('[data-copy-label]');
+        var command = terminal.getAttribute('data-command') || '';
+        var timer = null;
+
+        function markCopied() {
+          button.classList.add('is-copied');
+          if (label) label.textContent = 'Copied!';
+          if (timer) window.clearTimeout(timer);
+          timer = window.setTimeout(function () {
+            button.classList.remove('is-copied');
+            if (label) label.textContent = 'Copy';
+          }, 2000);
+        }
+
+        function copyWithFallback() {
+          var area = document.createElement('textarea');
+          area.value = command;
+          area.setAttribute('readonly', '');
+          area.style.position = 'fixed';
+          area.style.opacity = '0';
+          document.body.appendChild(area);
+          area.select();
+          var copied = false;
+          try {
+            copied = document.execCommand('copy');
+          } catch (error) {
+            copied = false;
+          }
+          document.body.removeChild(area);
+          if (copied) markCopied();
+        }
+
+        button.addEventListener('click', function () {
+          if (!command) return;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(command).then(markCopied, copyWithFallback);
+          } else {
+            copyWithFallback();
+          }
+        });
+      })();
+    </script>
   </body>
 </html>
