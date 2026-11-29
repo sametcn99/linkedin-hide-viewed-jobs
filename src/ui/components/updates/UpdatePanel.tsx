@@ -1,74 +1,57 @@
-import AutorenewRoundedIcon from "@mui/icons-material/AutorenewRounded";
-import SystemUpdateAltRoundedIcon from "@mui/icons-material/SystemUpdateAltRounded";
-import { Button, Chip, Link, Stack, Typography } from "@mui/material";
+import type { PopupMessage } from "../../settings/types";
 import type { UpdateInfo } from "../../update-check";
-import { Panel } from "../common";
 
-type Props = {
+export function UpdatePanel({
+	version,
+	updateInfo,
+	checking,
+	message,
+	onCheck,
+}: {
 	version: string;
 	updateInfo: UpdateInfo | null;
 	checking: boolean;
+	message: PopupMessage | null;
 	onCheck: () => void;
-};
-
-export function UpdatePanel({ version, updateInfo, checking, onCheck }: Props) {
-	const subtitle = updateInfo?.latestVersion
-		? updateInfo.hasUpdate
-			? `You are on v${version}, latest is v${updateInfo.latestVersion}`
-			: `You are on the latest version (v${version})`
-		: "Check for new releases";
+}) {
 	return (
-		<Panel
-			title="Extension updates"
-			subtitle={subtitle}
-			icon={<SystemUpdateAltRoundedIcon fontSize="small" />}
-			action={
-				<Chip
-					label={`v${version || "—"}`}
-					size="small"
-					color={updateInfo?.hasUpdate ? "warning" : "default"}
-				/>
-			}
-		>
-			<Stack spacing={1.25}>
-				{updateInfo?.hasUpdate && (
-					<>
-						<Typography variant="body2" color="warning.main">
-							A new version is available. Download it and reload the extension
-							manually.
-						</Typography>
-						<Button
-							component={Link}
-							href={updateInfo.downloadUrl}
-							target="_blank"
-							rel="noreferrer"
-							variant="outlined"
-							fullWidth
-						>
-							Download v{updateInfo.latestVersion}
-						</Button>
-						<Link
-							href={updateInfo.releaseUrl}
-							target="_blank"
-							rel="noreferrer"
-							variant="caption"
-							underline="hover"
-							align="center"
-						>
-							View release notes
-						</Link>
-					</>
-				)}
-				<Button
-					variant="contained"
-					fullWidth
-					startIcon={<AutorenewRoundedIcon />}
-					disabled={checking}
-					onClick={onCheck}
+		<section className="settings-section" aria-labelledby="updates-heading">
+			<div className="about-row">
+				<h2 id="updates-heading">
+					Updates {version && <span className="version">v{version}</span>}
+				</h2>
+				<a
+					className="muted-link"
+					href="https://github.com/sametcn99/linkedin-hide-viewed-jobs"
+					target="_blank"
+					rel="noreferrer"
 				>
-					{checking ? "Checking..." : "Check for updates"}
-				</Button>
-			</Stack>
-		</Panel>
+					GitHub <span aria-hidden="true">↗</span>
+				</a>
+			</div>
+			<div className="button-row">
+				<button type="button" onClick={onCheck} disabled={checking}>
+					{checking ? "Checking…" : "Check for updates"}
+				</button>
+			</div>
+			{updateInfo?.hasUpdate && (
+				<p className="feedback update-links">
+					<a href={updateInfo.downloadUrl} target="_blank" rel="noreferrer">
+						Download v{updateInfo.latestVersion}
+					</a>
+					<a href={updateInfo.releaseUrl} target="_blank" rel="noreferrer">
+						Release notes
+					</a>
+				</p>
+			)}
+			{message && (
+				<p
+					className={message.error ? "feedback error" : "feedback"}
+					role="status"
+				>
+					{message.text}
+				</p>
+			)}
+		</section>
 	);
 }

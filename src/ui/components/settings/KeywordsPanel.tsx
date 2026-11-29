@@ -1,15 +1,4 @@
-import AddRoundedIcon from "@mui/icons-material/AddRounded";
-import LabelRoundedIcon from "@mui/icons-material/LabelRounded";
-import {
-	Box,
-	Button,
-	Chip,
-	InputAdornment,
-	TextField,
-	Typography,
-} from "@mui/material";
 import { useState } from "react";
-import { Panel } from "../common";
 
 export function KeywordsPanel({
 	keywords,
@@ -23,85 +12,54 @@ export function KeywordsPanel({
 	onRemove: (value: string) => void;
 }) {
 	const [keyword, setKeyword] = useState("");
-	const submit = () => {
-		if (onAdd(keyword)) setKeyword("");
-	};
+
 	return (
-		<Panel
-			title="Custom keywords"
-			subtitle="Add extra signals on top of the built-in keyword list."
-			icon={<LabelRoundedIcon fontSize="small" />}
-		>
-			<Box
-				sx={{
-					display: "flex",
-					flexWrap: "wrap",
-					alignItems: "center",
-					gap: 1,
-					minHeight: 38,
-					mb: 2.5,
+		<section className="settings-section" aria-labelledby="keywords-heading">
+			<h2 id="keywords-heading">Custom keywords</h2>
+			<form
+				className="keyword-form"
+				onSubmit={(event) => {
+					event.preventDefault();
+					if (onAdd(keyword)) setKeyword("");
 				}}
 			>
-				{keywords.length === 0 && (
-					<Typography variant="body2" color="text.secondary">
-						No custom keywords yet.
-					</Typography>
-				)}
-				{keywords.map((item) => (
-					<Chip
-						key={item}
-						label={item}
-						size="small"
-						onDelete={() => onRemove(item)}
-					/>
-				))}
-			</Box>
-			<Box
-				sx={{
-					display: "grid",
-					gridTemplateColumns: { xs: "1fr", sm: "minmax(0, 1fr) auto" },
-					gap: 1,
-				}}
-			>
-				<TextField
-					fullWidth
-					size="small"
+				<input
+					type="text"
+					aria-label="Custom keyword"
+					placeholder="Add a keyword"
 					value={keyword}
-					placeholder="Add keyword and press Enter"
-					onChange={(event) => setKeyword(event.target.value)}
-					onKeyDown={(event) => {
-						if (event.key === "Enter") {
-							event.preventDefault();
-							submit();
-						}
-					}}
-					slotProps={{
-						input: {
-							startAdornment: (
-								<InputAdornment position="start">
-									<AddRoundedIcon fontSize="small" />
-								</InputAdornment>
-							),
-						},
-					}}
+					onChange={(event) => setKeyword(event.currentTarget.value)}
 				/>
-				<Button
-					variant="contained"
-					onClick={submit}
-					sx={{ minWidth: 132, px: 2.5, whiteSpace: "nowrap" }}
+				<button
+					type="submit"
+					className="button-primary"
+					disabled={!keyword.trim()}
 				>
-					Add keyword
-				</Button>
-			</Box>
+					Add
+				</button>
+			</form>
 			{duplicate && (
-				<Typography
-					variant="caption"
-					color="warning.main"
-					sx={{ display: "block", mt: 1 }}
-				>
-					Already added
-				</Typography>
+				<p className="feedback error" role="status">
+					Keyword already added.
+				</p>
 			)}
-		</Panel>
+			{keywords.length > 0 && (
+				<ul className="keyword-list" aria-label="Saved keywords">
+					{keywords.map((item) => (
+						<li key={item}>
+							<span>{item}</span>
+							<button
+								type="button"
+								className="chip-remove"
+								aria-label={`Remove ${item}`}
+								onClick={() => onRemove(item)}
+							>
+								×
+							</button>
+						</li>
+					))}
+				</ul>
+			)}
+		</section>
 	);
 }

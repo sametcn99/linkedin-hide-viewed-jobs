@@ -72,6 +72,7 @@ export function usePopupSettings() {
 
 	return {
 		settings,
+		reloadSettings: async () => setSettings(await getPopupSettings()),
 		duplicateKeyword,
 		updateSetting,
 		updateColor,

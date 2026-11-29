@@ -14,9 +14,10 @@ const getStoredSettings = () =>
 		)(Object.values(STORAGE_KEYS), resolve),
 	);
 
-export function useSettingsTransfer() {
+export function useSettingsTransfer(onImported: () => Promise<void>) {
 	const fileInput = useRef<HTMLInputElement>(null);
 	const [importData, setImportData] = useState<ImportSettings | null>(null);
+	const [importing, setImporting] = useState(false);
 	const [message, setMessage] = useState<PopupMessage | null>(null);
 
 	const exportSettings = async () => {
@@ -43,42 +44,54 @@ export function useSettingsTransfer() {
 		setMessage({ text: "Settings exported", error: false });
 	};
 
-	const readImport = (file: File) => {
-		const reader = new FileReader();
-		reader.onload = () => {
-			try {
-				const parsed = JSON.parse(reader.result as string) as {
-					settings?: Record<string, unknown>;
-				};
-				const allowed = new Set(Object.values(STORAGE_KEYS));
-				const filtered = Object.fromEntries(
-					Object.entries(parsed.settings ?? {}).filter(([key]) =>
-						allowed.has(key),
-					),
-				);
-				if (!Object.keys(filtered).length)
-					throw new Error("No valid settings found");
-				setImportData(filtered);
-			} catch (error) {
-				setMessage({
-					text: error instanceof Error ? error.message : "Failed to parse file",
-					error: true,
-				});
-			}
-		};
-		reader.readAsText(file);
+	const readImport = async (file: File) => {
+		setMessage(null);
+		try {
+			const parsed = JSON.parse(await file.text()) as {
+				settings?: Record<string, unknown>;
+			};
+			const allowed = new Set(Object.values(STORAGE_KEYS));
+			const filtered = Object.fromEntries(
+				Object.entries(parsed.settings ?? {}).filter(([key]) =>
+					allowed.has(key),
+				),
+			);
+			if (!Object.keys(filtered).length)
+				throw new Error("No valid settings found");
+			setImportData(filtered);
+		} catch (error) {
+			setMessage({
+				text: error instanceof Error ? error.message : "Failed to parse file",
+				error: true,
+			});
+		}
 	};
 
 	const applyImport = async (replace: boolean) => {
-		if (!importData) return;
-		if (replace) await chrome.storage.local.remove(Object.values(STORAGE_KEYS));
-		await chrome.storage.local.set(importData);
-		window.location.reload();
+		if (!importData || importing) return;
+		setImporting(true);
+		try {
+			await chrome.storage.local.set(importData);
+			if (replace) {
+				const missing = Object.values(STORAGE_KEYS).filter(
+					(key) => !Object.hasOwn(importData, key),
+				);
+				await chrome.storage.local.remove(missing);
+			}
+			await onImported();
+			setMessage({ text: "Settings imported", error: false });
+		} catch {
+			setMessage({ text: "Could not import settings", error: true });
+		} finally {
+			setImporting(false);
+			setImportData(null);
+		}
 	};
 
 	return {
 		fileInput,
 		importData,
+		importing,
 		message,
 		exportSettings,
 		readImport,

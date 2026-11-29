@@ -1,10 +1,10 @@
-import { CONFIG, DOM_IDS } from "./constants";
+import { CONFIG } from "./constants";
 import type { IHighlightColors } from "./interfaces/IHighlightColors";
 import type { IHighlightSettings } from "./interfaces/IHighlightSettings";
 import { DetectionService, KeywordMatcher, RouterService } from "./services";
 import { StyleManager } from "./services/StyleManager";
 import type { IStorageService } from "./storage";
-import type { TDetectedJobState, TDetectionMode } from "./types";
+import type { StatsResponse, TDetectedJobState, TDetectionMode } from "./types";
 
 /**
  * Main application orchestrator that wires all services together.
@@ -42,7 +42,10 @@ export class App {
 	private isAdjustingNativeScroll = false;
 	private countGrowthSinceCooldown = 0;
 
-	constructor(storage: IStorageService) {
+	constructor(
+		storage: IStorageService,
+		private readonly onStatsRefresh?: (stats: StatsResponse) => void,
+	) {
 		this.storage = storage;
 		this.customKeywords = this.storage.getCustomKeywords();
 		this.matcher = new KeywordMatcher(this.customKeywords);
@@ -101,14 +104,11 @@ export class App {
 	}
 
 	/** Get current stats — used by extension popup */
-	getStats(): {
-		hiddenCount: number;
-		isJobsPage: boolean;
-		cooldownSecondsLeft: number;
-	} {
+	getStats(): StatsResponse {
+		const isJobsPage = this.detection.isJobsPage();
 		return {
-			hiddenCount: this.detectedCount,
-			isJobsPage: this.detection.isJobsPage(),
+			hiddenCount: isJobsPage ? this.detectedCount : 0,
+			isJobsPage,
 			cooldownSecondsLeft: this.getCooldownSecondsLeft(),
 		};
 	}
@@ -175,13 +175,26 @@ export class App {
 	private scheduleRefresh(): void {
 		if (this.rafId) cancelAnimationFrame(this.rafId);
 
+		// A background Jobs tab still contributes to the toolbar badge.
+		if (document.hidden) {
+			this.rafId = 0;
+			this.refreshAndReportStats();
+			return;
+		}
+
 		this.rafId = requestAnimationFrame(() => {
 			this.rafId = 0;
-			this.refresh();
+			this.refreshAndReportStats();
 		});
 	}
 
+	private refreshAndReportStats(): void {
+		this.refresh();
+		this.onStatsRefresh?.(this.getStats());
+	}
+
 	private refresh(): void {
+		this.detection.restoreHiddenAnchors();
 		this.syncCooldownState();
 		this.syncPaginationCooldownClass();
 		const previousHiddenCount = this.hiddenCount;
@@ -222,9 +235,7 @@ export class App {
 			this.router.queueRefresh(600);
 		}
 
-		const detectedCardsFromMarkers =
-			this.detection.getDetectedCardsFromMarkers();
-		const detectedCards = new Map(detectedCardsFromMarkers);
+		const detectedCards = this.detection.getDetectedCardsFromMarkers();
 
 		// Fallback: card-level scan
 		for (const card of cards) {
@@ -235,17 +246,10 @@ export class App {
 		}
 
 		const shouldHideDetected = this.detectionMode === "hide";
-		const anchorResult =
-			this.detection.refreshDetectedAnchors(shouldHideDetected);
-		const fallbackCards =
-			this.detection.refreshDetectedCardsFallback(shouldHideDetected);
-		const finalDetectedCards = new Map(detectedCards);
-
 		this.mergeDetectedCardStates(
-			finalDetectedCards,
-			anchorResult.detectedAnchorCards,
+			detectedCards,
+			this.detection.getDetectedCardsFromAnchors(),
 		);
-		this.mergeDetectedCardStates(finalDetectedCards, fallbackCards);
 
 		const cardSet = new Set(cards);
 		const activeCards = this.detection.getActiveCards(cardSet);
@@ -263,7 +267,7 @@ export class App {
 		}
 
 		for (const card of cards) {
-			const state = finalDetectedCards.get(card) ?? null;
+			const state = detectedCards.get(card) ?? null;
 			const isKeywordMatched = keywordMatchedCards.has(card);
 			this.detection.applyVisibility(
 				card,
@@ -280,7 +284,7 @@ export class App {
 			);
 		}
 
-		finalDetectedCards.forEach((state, card) => {
+		detectedCards.forEach((state, card) => {
 			if (cardSet.has(card)) return;
 			const isKeywordMatched = keywordMatchedCards.has(card);
 			this.detection.applyVisibility(card, shouldHideDetected);
@@ -298,7 +302,7 @@ export class App {
 		// Keyword-matched cards that are neither primary cards nor viewed/applied
 		// (e.g. discovery cards that were never viewed) still need highlighting.
 		keywordMatchedCards.forEach((card) => {
-			if (cardSet.has(card) || finalDetectedCards.has(card)) return;
+			if (cardSet.has(card) || detectedCards.has(card)) return;
 			this.detection.applyVisibility(card, shouldHideDetected);
 			this.detection.applyActiveHighlight(card, activeCards.has(card));
 			this.detection.applyKeywordHighlight(card, !shouldHideDetected);
@@ -310,7 +314,7 @@ export class App {
 			.forEach((node) => {
 				const shouldStayHidden =
 					shouldHideDetected &&
-					(finalDetectedCards.has(node) || keywordMatchedCards.has(node));
+					(detectedCards.has(node) || keywordMatchedCards.has(node));
 				if (!shouldStayHidden) {
 					this.detection.applyVisibility(node, false);
 				}
@@ -321,7 +325,7 @@ export class App {
 				'[data-lhvj-viewed="1"], [data-lhvj-applied="1"]',
 			)
 			.forEach((node) => {
-				if (!finalDetectedCards.has(node) || shouldHideDetected) {
+				if (!detectedCards.has(node) || shouldHideDetected) {
 					this.detection.applyDetectedHighlight(node, null);
 				}
 			});
@@ -342,21 +346,11 @@ export class App {
 				}
 			});
 
-		this.hiddenCount = Math.max(
-			finalDetectedCards.size,
-			anchorResult.detectedAnchorCount,
-		);
-
-		// Count each detected card once, including keyword matches.
-		const detectedUnion = new Set<HTMLElement>(keywordMatchedCards);
-		finalDetectedCards.forEach((_state, card) => {
-			detectedUnion.add(card);
-		});
-		const anchorOnlyOverflow = Math.max(
-			0,
-			anchorResult.detectedAnchorCount - finalDetectedCards.size,
-		);
-		this.detectedCount = detectedUnion.size + anchorOnlyOverflow;
+		this.hiddenCount = detectedCards.size;
+		this.detectedCount = new Set([
+			...detectedCards.keys(),
+			...keywordMatchedCards,
+		]).size;
 
 		this.maybeStartCountBasedCooldown(previousHiddenCount);
 	}
@@ -671,7 +665,7 @@ export class App {
 	}
 
 	private clearDetectedVisualState(): void {
-		const { HIDDEN_CLASS } = DOM_IDS;
+		this.detection.restoreHiddenAnchors();
 		document
 			.querySelectorAll<HTMLElement>('[data-lhvj-hidden="1"]')
 			.forEach((node) => {
@@ -700,13 +694,6 @@ export class App {
 			.querySelectorAll<HTMLElement>('[data-lhvj-keyword="1"]')
 			.forEach((node) => {
 				this.detection.applyKeywordHighlight(node, false);
-			});
-
-		document
-			.querySelectorAll<HTMLElement>('a[data-lhvj-hidden-anchor="1"]')
-			.forEach((node) => {
-				node.classList.remove(HIDDEN_CLASS);
-				node.removeAttribute("data-lhvj-hidden-anchor");
 			});
 	}
 

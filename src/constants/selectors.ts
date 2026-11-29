@@ -6,6 +6,13 @@ const joinSelectors = (selectors: readonly string[]): string =>
 const createAriaLabelSelectors = (keywords: readonly string[]): string[] =>
 	keywords.map((keyword) => `[aria-label*="${keyword}"]`);
 
+// Jobs Home tiles contain a dismiss button. Feedback and navigation links
+// can share the same destination without presenting a job card.
+const LANDING_JOB_CARD_SELECTOR = joinSelectors([
+	'main a[componentkey][href*="/jobs/search-results/"]:has(> div button [id^="xmark-outline-"])',
+	'main a[componentkey][href*="/jobs/collections/recommended/"]:has(> div button [id^="xmark-outline-"])',
+]);
+
 /** Stable selectors used by the normal job-card scan. */
 export const JOB_CARD_SELECTOR = joinSelectors([
 	"[data-occludable-job-id]",
@@ -25,8 +32,7 @@ export const JOB_CARD_SELECTOR = joinSelectors([
 	".jobs-collections-module__job-card-container",
 	'div[componentkey^="job-card-component-ref-"]',
 	'div[role="button"][componentkey^="job-card"]',
-	'a[componentkey][href*="/jobs/search-results/"]',
-	'a[componentkey][href*="/jobs/collections/recommended/"]',
+	LANDING_JOB_CARD_SELECTOR,
 ]);
 
 /** Broad containers used only when a marker or anchor has no primary card. */
@@ -35,6 +41,7 @@ export const JOB_CARD_CONTAINER_SELECTOR = joinSelectors([
 	"[data-job-id]",
 	".job-card-container",
 	".job-card-list",
+	".job-card-list__item",
 	".base-card",
 	".job-search-card",
 	'li[class*="jobs-search"]',
@@ -84,14 +91,3 @@ export const JOB_ANCHOR_SELECTOR = joinSelectors([
 export const JOB_VIEW_ANCHOR_SELECTOR = 'a[href*="/jobs/view/"]';
 export const MANAGED_JOB_ANCHOR_SELECTOR = 'a[data-lhvj-hidden-anchor="1"]';
 export const SEARCH_RESULT_CARD_SELECTOR = 'div[componentkey^="job-card"]';
-export const LIST_JOB_CONTEXT_SELECTOR = joinSelectors([
-	"[data-occludable-job-id]",
-	'[role="button"][componentkey^="job-card-component-ref-"]',
-	".job-card-container",
-	".job-card-list__item",
-	".scaffold-layout__list-item",
-]);
-export const LANDING_JOB_CARD_SELECTOR = joinSelectors([
-	'a[componentkey][href*="/jobs/search-results/"]',
-	'a[componentkey][href*="/jobs/collections/recommended/"]',
-]);

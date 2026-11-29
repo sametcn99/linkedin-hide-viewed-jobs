@@ -4,13 +4,10 @@ import {
 	JOB_CARD_CONTAINER_SELECTOR,
 	JOB_CARD_SELECTOR,
 	JOB_VIEW_ANCHOR_SELECTOR,
-	LANDING_JOB_CARD_SELECTOR,
-	LIST_JOB_CONTEXT_SELECTOR,
 	MANAGED_JOB_ANCHOR_SELECTOR,
 	SEARCH_RESULT_CARD_SELECTOR,
 	VIEWED_STATE_MARKER_SELECTOR,
 } from "../constants";
-import type { IAnchorDetectionResult } from "../interfaces/IAnchorDetectionResult";
 import type { TDetectedJobState } from "../types";
 import type { KeywordMatcher } from "./KeywordMatcher";
 
@@ -28,46 +25,17 @@ export class DetectionService {
 	getJobCards(): HTMLElement[] {
 		const collected = this.getPrimaryJobCards();
 
-		// Fallback: pages like the bare `/jobs/` landing feed render each
-		// job tile as a single <a> whose only stable hook is the
-		// `componentkey` attribute on an interior <div>. When the canonical
-		// selectors returned nothing, walk each `/jobs/view/<id>` anchor to
-		// its first enclosing block-level container so those tiles still
-		// get highlighted.
+		// Some layouts expose only the legacy card container selectors.
 		if (collected.length === 0) {
 			document
 				.querySelectorAll<HTMLAnchorElement>(JOB_VIEW_ANCHOR_SELECTOR)
 				.forEach((anchor) => {
-					if (!this.isInsideListCard(anchor)) return;
-					const card = this.findListCardContainerForAnchor(anchor);
-					if (card && !collected.includes(card)) collected.push(card);
+					const card = this.resolveJobCard(anchor);
+					if (card) collected.push(card);
 				});
 		}
 
 		return DetectionService.collapseToTopmostCards(collected);
-	}
-
-	/**
-	 * Walk up from a `/jobs/view/<id>` anchor to the smallest block-level
-	 * container that frames it, preferring a matched JOB_CARD_SELECTOR
-	 * ancestor if present. Used by the `/jobs/` landing-page fallback where
-	 * the design has no stable `data-occludable-job-id` or outer `role`
-	 * marker.
-	 */
-	private findListCardContainerForAnchor(
-		anchor: HTMLElement,
-	): HTMLElement | null {
-		let current: HTMLElement | null = anchor.parentElement;
-		let best: HTMLElement = anchor;
-		while (current) {
-			if (current.matches(JOB_CARD_SELECTOR)) {
-				return this.findTopmostAncestor(current, JOB_CARD_SELECTOR) ?? current;
-			}
-
-			best = current;
-			current = current.parentElement;
-		}
-		return best;
 	}
 
 	/**
@@ -80,7 +48,7 @@ export class DetectionService {
 		const collected = this.getPrimaryJobCards();
 
 		this.getPotentialViewedAnchors().forEach((anchor) => {
-			const card = this.getCardFromAnchor(anchor);
+			const card = this.resolveJobCard(anchor);
 			if (card) collected.push(card);
 		});
 
@@ -96,7 +64,7 @@ export class DetectionService {
 				if (!this.isElementVisible(node)) return;
 				const state = this.matcher.getDetectedStateFromElement(node);
 				if (!state) return;
-				const card = this.getCardFromNode(node);
+				const card = this.resolveJobCard(node);
 				if (card) this.setDetectedState(detectedCards, card, state);
 			});
 		return detectedCards;
@@ -141,66 +109,27 @@ export class DetectionService {
 		return null;
 	}
 
-	/** Anchor-based detection for viewed jobs */
-	refreshDetectedAnchors(showHidden: boolean): IAnchorDetectionResult {
-		let detectedAnchorCount = 0;
-		const detectedAnchorCards = new Map<HTMLElement, TDetectedJobState>();
-
-		if (!this.shouldUseAnchorDetection()) {
-			this.restoreHiddenAnchors();
-			return { detectedAnchorCount, detectedAnchorCards };
-		}
+	/** Detect viewed state from links belonging to a recognized job card. */
+	getDetectedCardsFromAnchors(): Map<HTMLElement, TDetectedJobState> {
+		const detectedCards = new Map<HTMLElement, TDetectedJobState>();
 
 		this.getPotentialViewedAnchors().forEach((node) => {
-			const card = this.getCardFromAnchor(node);
-			const scope =
-				card || node.closest<HTMLElement>("li, article, div") || node;
-			const hiddenByScript =
-				node.getAttribute("data-lhvj-hidden-anchor") === "1";
-			const detectedState =
-				hiddenByScript && showHidden
-					? "viewed"
-					: this.getDetectedAnchorState(node, scope);
-
-			if (detectedState) {
-				detectedAnchorCount++;
-				if (card) {
-					this.setDetectedState(detectedAnchorCards, card, detectedState);
-					this.applyVisibility(card, showHidden);
-					this.applyDetectedHighlight(card, showHidden ? null : detectedState);
-				}
-			}
-
-			if (detectedState || hiddenByScript) {
-				this.applyAnchorVisibility(node, !!detectedState && showHidden);
-			}
+			const card = this.resolveJobCard(node);
+			if (!card) return;
+			const state = this.getDetectedAnchorState(node, card);
+			if (state) this.setDetectedState(detectedCards, card, state);
 		});
 
-		return { detectedAnchorCount, detectedAnchorCards };
+		return detectedCards;
 	}
 
-	/** Fallback marker-based detection */
-	refreshDetectedCardsFallback(
-		showHidden: boolean,
-	): Map<HTMLElement, TDetectedJobState> {
-		const detectedCards = new Map<HTMLElement, TDetectedJobState>();
-		if (!this.isJobsPage()) return detectedCards;
-
+	restoreHiddenAnchors(): void {
 		document
-			.querySelectorAll<HTMLElement>(VIEWED_STATE_MARKER_SELECTOR)
+			.querySelectorAll<HTMLElement>(MANAGED_JOB_ANCHOR_SELECTOR)
 			.forEach((node) => {
-				if (!this.isElementVisible(node)) return;
-				const state = this.matcher.getDetectedStateFromElement(node);
-				if (!state) return;
-				const card = this.getCardFromViewedMarker(node);
-				if (!card) return;
-
-				this.setDetectedState(detectedCards, card, state);
-				this.applyVisibility(card, showHidden);
-				this.applyDetectedHighlight(card, showHidden ? null : state);
+				node.classList.remove(DOM_IDS.HIDDEN_CLASS);
+				node.removeAttribute("data-lhvj-hidden-anchor");
 			});
-
-		return detectedCards;
 	}
 
 	applyVisibility(card: HTMLElement, shouldHide: boolean): void {
@@ -305,7 +234,8 @@ export class DetectionService {
 
 		const style = window.getComputedStyle(el);
 		if (style.display === "none" || style.visibility === "hidden") return false;
-		if (parseFloat(style.opacity) === 0) return false;
+		if (parseFloat(style.opacity) === 0 && !el.hasAttribute("data-lhvj-hidden"))
+			return false;
 
 		try {
 			const rects = el.getClientRects();
@@ -324,11 +254,7 @@ export class DetectionService {
 		);
 	}
 
-	private getCardFromNode(node: HTMLElement): HTMLElement | null {
-		return this.findTopmostAncestor(node, JOB_CARD_SELECTOR);
-	}
-
-	private getCardFromAnchor(node: HTMLElement): HTMLElement | null {
+	private resolveJobCard(node: HTMLElement): HTMLElement | null {
 		const card = this.findTopmostAncestor(node, JOB_CARD_SELECTOR);
 		if (card) return card;
 
@@ -338,58 +264,7 @@ export class DetectionService {
 		);
 		if (container) return container;
 
-		// Search Results page (new design) - card is parent div with componentkey
-		const searchResultsCard = node.closest<HTMLElement>(
-			SEARCH_RESULT_CARD_SELECTOR,
-		);
-		if (searchResultsCard) return searchResultsCard;
-
-		// Last-resort fallback: treat the anchor itself as the card. This is
-		// only safe when the anchor is genuinely inside a list-context card
-		// (e.g. the right-rail "More jobs like this" rail where each item is
-		// just a single <a>). Anchors that live in the detail panel of a job
-		// page are rejected here, because highlighting them would touch the
-		// job title and other UI the script must leave alone.
-		if (this.isInsideListCard(node) && this.isListJobAnchor(node)) {
-			return node;
-		}
-
-		return null;
-	}
-
-	/**
-	 * True when the given anchor's DOM ancestors include a list-context
-	 * job-card root. This is what distinguishes an anchor that lives inside
-	 * a job-listings card from an anchor that lives in the right-hand job
-	 * detail panel of `/jobs/view/<id>` pages.
-	 */
-	private isInsideListCard(node: HTMLElement): boolean {
-		if (node.closest(LIST_JOB_CONTEXT_SELECTOR)) return true;
-		// Landing page (e.g. `/jobs/`) feed tiles: each tile is a plain
-		// `<a>` with a UUID componentkey and an href pointing at
-		// `/jobs/search-results/`. The right-side detail-panel title also
-		// matches that pattern, so we additionally require the closest
-		// such ancestor to live inside a real `<main>` section, which the
-		// detail panel does not.
-		if (node.closest(LANDING_JOB_CARD_SELECTOR)) {
-			return node.closest("main") !== null;
-		}
-		return false;
-	}
-
-	/** True when the anchor is the kind of `/jobs/view/...` link we want to process. */
-	private isListJobAnchor(node: HTMLElement): boolean {
-		if (!node.matches("a[href]")) return false;
-		const href = node.getAttribute("href") || "";
-		return (
-			href.includes("/jobs/view/") ||
-			href.includes("/jobs/collections/") ||
-			href.includes("currentJobId=")
-		);
-	}
-
-	private getCardFromViewedMarker(node: HTMLElement): HTMLElement | null {
-		return this.findTopmostAncestor(node, JOB_CARD_CONTAINER_SELECTOR);
+		return node.closest<HTMLElement>(SEARCH_RESULT_CARD_SELECTOR);
 	}
 
 	/**
@@ -477,10 +352,6 @@ export class DetectionService {
 		);
 	}
 
-	private shouldUseAnchorDetection(): boolean {
-		return this.isJobsPath(this.getPageLocation().pathname);
-	}
-
 	/**
 	 * LinkedIn's new Jobs shell renders the classic `/jobs/search` application
 	 * inside a same-origin `/preload` iframe. In that frame `location.pathname`
@@ -501,30 +372,10 @@ export class DetectionService {
 		return location;
 	}
 
-	private restoreHiddenAnchors(): void {
-		document
-			.querySelectorAll<HTMLElement>(MANAGED_JOB_ANCHOR_SELECTOR)
-			.forEach((node) => {
-				this.applyAnchorVisibility(node, false);
-			});
-	}
-
 	private getPotentialViewedAnchors(): HTMLElement[] {
-		const anchorSet = new Set<HTMLElement>();
-
-		document
-			.querySelectorAll<HTMLElement>(JOB_ANCHOR_SELECTOR)
-			.forEach((node) => {
-				anchorSet.add(node);
-			});
-
-		document
-			.querySelectorAll<HTMLElement>(MANAGED_JOB_ANCHOR_SELECTOR)
-			.forEach((node) => {
-				anchorSet.add(node);
-			});
-
-		return Array.from(anchorSet);
+		return Array.from(
+			document.querySelectorAll<HTMLElement>(JOB_ANCHOR_SELECTOR),
+		);
 	}
 
 	private getDetectedAnchorState(
@@ -548,11 +399,7 @@ export class DetectionService {
 			}
 		}
 
-		if (scope) {
-			return this.getDetectedStateInScope(scope);
-		}
-
-		return null;
+		return this.getDetectedStateInScope(scope);
 	}
 
 	private getDetectedStateInScope(
@@ -597,19 +444,6 @@ export class DetectionService {
 		if (previous === "applied") return;
 		if (state === "applied" || !previous) {
 			map.set(card, state);
-		}
-	}
-
-	private applyAnchorVisibility(
-		anchor: HTMLElement,
-		shouldHide: boolean,
-	): void {
-		if (shouldHide) {
-			anchor.classList.add(DOM_IDS.HIDDEN_CLASS);
-			anchor.setAttribute("data-lhvj-hidden-anchor", "1");
-		} else {
-			anchor.classList.remove(DOM_IDS.HIDDEN_CLASS);
-			anchor.removeAttribute("data-lhvj-hidden-anchor");
 		}
 	}
 

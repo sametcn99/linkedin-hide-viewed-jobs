@@ -30,6 +30,10 @@ export function parseKeywords(value: unknown): string[] {
 
 export async function getPopupSettings(): Promise<PopupSettings> {
 	const result = await storageGet(Object.values(STORAGE_KEYS));
+	const opacity =
+		typeof result[STORAGE_KEYS.OPACITY] === "string"
+			? Number(result[STORAGE_KEYS.OPACITY])
+			: NaN;
 	return {
 		showHidden: result[STORAGE_KEYS.SHOW_HIDDEN] === "1",
 		scrollGuard: result[STORAGE_KEYS.SCROLL_GUARD] !== "0",
@@ -52,7 +56,9 @@ export async function getPopupSettings(): Promise<PopupSettings> {
 				(result[STORAGE_KEYS.KEYWORD_COLOR] as string) ||
 				DEFAULTS[STORAGE_KEYS.KEYWORD_COLOR],
 		},
-		opacity: Number(result[STORAGE_KEYS.OPACITY]) || initialSettings.opacity,
+		opacity: Number.isFinite(opacity)
+			? Math.max(0, Math.min(1, opacity))
+			: initialSettings.opacity,
 		keywords: parseKeywords(result[STORAGE_KEYS.CUSTOM_KEYWORDS]),
 	};
 }

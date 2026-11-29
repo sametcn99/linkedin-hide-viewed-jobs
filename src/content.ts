@@ -1,9 +1,11 @@
 import { App } from "./App";
 import { ChromeStorageService } from "./storage/ChromeStorageService";
+import type { StatsResponse } from "./types";
 
 const storage = new ChromeStorageService();
 
 const isFrameVisible = (frame: Element): boolean => {
+	if (frame.hasAttribute("hidden")) return false;
 	const style = window.getComputedStyle(frame);
 	return (
 		style.display !== "none" &&
@@ -20,9 +22,9 @@ const isFrameVisible = (frame: Element): boolean => {
  */
 const shouldRespondWithStats = (): boolean => {
 	const frameElement = window.frameElement;
-	if (frameElement) {
+	if (window !== window.top) {
 		return (
-			frameElement.matches('iframe[data-testid="interop-iframe"]') &&
+			!!frameElement?.matches('iframe[data-testid="interop-iframe"]') &&
 			isFrameVisible(frameElement)
 		);
 	}
@@ -33,8 +35,20 @@ const shouldRespondWithStats = (): boolean => {
 	return !visibleInteropFrame || !isFrameVisible(visibleInteropFrame);
 };
 
+let reportedCount: number | null = null;
+
+const reportStatsChange = (stats: StatsResponse): void => {
+	const count =
+		stats.isJobsPage && shouldRespondWithStats() ? stats.hiddenCount : null;
+	if (count === reportedCount) return;
+	reportedCount = count;
+	void chrome.runtime.sendMessage({ type: "jobs-stats-changed" }).catch(() => {
+		// The extension may have been reloaded while the page was open.
+	});
+};
+
 storage.ready().then(() => {
-	const app = new App(storage);
+	const app = new App(storage, reportStatsChange);
 
 	if (document.readyState === "loading") {
 		document.addEventListener("DOMContentLoaded", () => app.init(), {
@@ -51,26 +65,19 @@ storage.ready().then(() => {
 			string,
 			{ newValue?: string; oldValue?: string }
 		> = {};
-		let hasRelevantChange = false;
 
 		for (const [key, change] of Object.entries(changes)) {
-			if (!key.startsWith("lhvj-") || typeof change?.newValue === "undefined")
+			if (!key.startsWith("lhvj-") || change.newValue === change.oldValue)
 				continue;
-			if (change.newValue !== change.oldValue) hasRelevantChange = true;
-			if (typeof change.newValue === "string") {
-				lhvjChanges[key] = {
-					newValue: change.newValue,
-					oldValue: change.oldValue as string | undefined,
-				};
-			} else {
-				lhvjChanges[key] = {
-					newValue: undefined,
-					oldValue: change.oldValue as string | undefined,
-				};
-			}
+			lhvjChanges[key] = {
+				newValue:
+					typeof change.newValue === "string" ? change.newValue : undefined,
+				oldValue:
+					typeof change.oldValue === "string" ? change.oldValue : undefined,
+			};
 		}
 
-		if (!hasRelevantChange) return;
+		if (Object.keys(lhvjChanges).length === 0) return;
 
 		storage.updateCacheFromChanges(lhvjChanges);
 		app.refreshSettings();

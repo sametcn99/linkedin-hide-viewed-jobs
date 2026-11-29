@@ -1,3 +1,4 @@
+import { refreshToolbar } from "./services/ToolbarStatus";
 import { checkForUpdate } from "./services/UpdateService";
 
 const checkForLatestUpdate = () =>
@@ -5,6 +6,7 @@ const checkForLatestUpdate = () =>
 
 chrome.runtime.onInstalled.addListener(() => {
 	checkForLatestUpdate();
+	void chrome.action.setBadgeBackgroundColor({ color: "#0a66c2" });
 });
 
 chrome.runtime.onStartup.addListener(() => {
@@ -25,7 +27,23 @@ chrome.action.onClicked.addListener(() => {
 	});
 });
 
-chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+chrome.tabs.onUpdated.addListener((_tabId, change, tab) => {
+	if (
+		change.url ||
+		((change.status || change.discarded !== undefined) &&
+			tab.url?.startsWith("https://www.linkedin.com/jobs"))
+	) {
+		refreshToolbar();
+	}
+});
+chrome.tabs.onRemoved.addListener(refreshToolbar);
+chrome.tabs.onReplaced?.addListener(refreshToolbar);
+
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+	if (message.type === "jobs-stats-changed" && sender.tab) {
+		refreshToolbar();
+		return;
+	}
 	if (message.type !== "get-settings") return;
 	chrome.storage.local.get(null, (result) => {
 		const settings: Record<string, unknown> = {};
@@ -36,3 +54,5 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
 	});
 	return true;
 });
+
+refreshToolbar();
