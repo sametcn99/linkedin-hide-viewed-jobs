@@ -556,6 +556,46 @@
         line-height: 1.65;
       }
 
+      /* ---------- Screenshots ---------- */
+
+      .screenshot-gallery {
+        display: grid;
+        grid-template-columns: minmax(0, 1.33fr) minmax(0, 1fr);
+        column-gap: 1.5rem;
+      }
+
+      .screenshot-gallery h2 {
+        grid-column: 1 / -1;
+        margin: 0 0 1.5rem;
+        font-size: clamp(1.7rem, 3vw, 2.3rem);
+        line-height: 1.15;
+        letter-spacing: -0.03em;
+      }
+
+      .screenshot-gallery h3 {
+        grid-row: 2;
+        margin: 0 0 0.75rem;
+        font-size: 1.1rem;
+      }
+
+      .screenshot-gallery p {
+        grid-row: 3;
+        margin: 0;
+      }
+
+      .screenshot-gallery a,
+      .screenshot-gallery img {
+        display: block;
+        border-radius: var(--radius-md);
+      }
+
+      .screenshot-gallery img {
+        width: 100%;
+        height: auto;
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow-md);
+      }
+
       /* ---------- Features ---------- */
 
       .feature-grid {
@@ -1342,6 +1382,14 @@
           padding: 2.75rem 0;
         }
 
+        .screenshot-gallery {
+          display: block;
+        }
+
+        .screenshot-gallery p + h3 {
+          margin-top: 1.5rem;
+        }
+
         .stats-grid,
         .feature-grid,
         .steps-grid {
@@ -1368,7 +1416,8 @@
   </head>
   <body data-repo="{{ site.repository_url | remove: 'https://github.com/' }}">
     {% capture optimized_screenshot_attrs %}src="{{ site.baseurl }}/assets/screenshots/extension.png" alt="Screenshot of the extension popup and hidden job cards" width="357" height="435" loading="lazy" decoding="async"{% endcapture %}
-    {% assign rendered_content = content
+    {% assign readme_sections = content | split: '<!-- screenshot-gallery -->' %}
+    {% assign rendered_content = readme_sections[0] | append: readme_sections[2]
       | replace: 'src="https://raw.githubusercontent.com/sametcn99/linkedin-hide-viewed-jobs/refs/heads/master/assets/screenshots/extension.png" alt="Screenshot of the extension and hidden jobs"', optimized_screenshot_attrs
       | replace: 'src="https://raw.githubusercontent.com/sametcn99/linkedin-hide-viewed-jobs/main/assets/screenshots/extension.png" alt="Screenshot of the extension and hidden jobs"', optimized_screenshot_attrs
     %}
@@ -1415,6 +1464,7 @@
                 </svg>
                 Download latest build</a
               >
+              <a class="button button-secondary" href="#screenshots">See screenshots</a>
               <a class="button button-secondary" href="{{ site.repository_url }}" target="_blank" rel="noopener">View on GitHub</a>
             </div>
             <div class="hero-meta">
@@ -1464,6 +1514,12 @@
               <span class="stat-label">Signed builds via GitHub Actions</span>
             </div>
           </div>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="screenshots">
+        <div class="container screenshot-gallery">
+          {{ readme_sections[1] }}
         </div>
       </section>
 

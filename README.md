@@ -4,6 +4,20 @@ A browser extension that hides or highlights job postings you have already viewe
 
 ![Extension popup](https://raw.githubusercontent.com/sametcn99/linkedin-hide-viewed-jobs/refs/heads/master/assets/screenshots/extension.png)
 
+<!-- screenshot-gallery -->
+
+## Screenshots
+
+### Job search results
+
+[![LinkedIn search results with a blue selected job, green viewed jobs, an amber applied job, and an unhighlighted unviewed job](assets/screenshots/linkedin-job-search-results.png)](assets/screenshots/linkedin-job-search-results.png)
+
+### Jobs home
+
+[![LinkedIn Jobs home with an unhighlighted unviewed job, an amber applied job, and green viewed jobs](assets/screenshots/linkedin-jobs-home.png)](assets/screenshots/linkedin-jobs-home.png)
+
+<!-- screenshot-gallery -->
+
 ## Features
 
 - Hide or highlight viewed, applied, active, and keyword-matched cards.
