@@ -369,7 +369,7 @@
 
       .hero-grid {
         display: grid;
-        grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.85fr);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 3.5rem;
         align-items: center;
       }
@@ -448,35 +448,12 @@
       }
 
       .hero-visual {
-        position: relative;
-        display: grid;
-        place-items: center;
-        padding: 1.5rem;
-        border: 1px solid var(--border);
-        border-radius: var(--radius-lg);
-        background:
-          radial-gradient(
-            52rem 30rem at 120% -10%,
-            var(--accent-subtle),
-            transparent 60%
-          ),
-          var(--bg-subtle);
-        box-shadow: var(--shadow-md);
-      }
-
-      .hero-visual img {
-        width: min(100%, 340px);
+        display: block;
+        width: 100%;
         height: auto;
         border: 1px solid var(--border-strong);
-        border-radius: var(--radius-md);
+        border-radius: var(--radius-lg);
         box-shadow: var(--shadow-lg);
-      }
-
-      .hero-visual figcaption {
-        margin-top: 1rem;
-        color: var(--text-soft);
-        font-size: 0.82rem;
-        font-weight: 550;
       }
 
       /* ---------- Stats strip ---------- */
@@ -1351,10 +1328,6 @@
           gap: 2.25rem;
         }
 
-        .hero-visual {
-          padding: 1.25rem;
-        }
-
         .stats-grid {
           grid-template-columns: repeat(2, minmax(0, 1fr));
         }
@@ -1415,12 +1388,9 @@
     </style>
   </head>
   <body data-repo="{{ site.repository_url | remove: 'https://github.com/' }}">
-    {% capture optimized_screenshot_attrs %}src="{{ site.baseurl }}/assets/screenshots/extension.png" alt="Screenshot of the extension popup and hidden job cards" width="357" height="435" loading="lazy" decoding="async"{% endcapture %}
     {% assign readme_sections = content | split: '<!-- screenshot-gallery -->' %}
-    {% assign rendered_content = readme_sections[0] | append: readme_sections[2]
-      | replace: 'src="https://raw.githubusercontent.com/sametcn99/linkedin-hide-viewed-jobs/refs/heads/master/assets/screenshots/extension.png" alt="Screenshot of the extension and hidden jobs"', optimized_screenshot_attrs
-      | replace: 'src="https://raw.githubusercontent.com/sametcn99/linkedin-hide-viewed-jobs/main/assets/screenshots/extension.png" alt="Screenshot of the extension and hidden jobs"', optimized_screenshot_attrs
-    %}
+    {% assign cover_sections = readme_sections[0] | split: '<!-- marketing-cover -->' %}
+    {% assign rendered_content = cover_sections[0] | append: cover_sections[2] | append: readme_sections[2] %}
     <header class="site-header">
       <div class="container topbar">
         <a class="brand" href="{{ site.baseurl }}/" aria-label="{{ site.title }} home">
@@ -1482,15 +1452,14 @@
               >
             </div>
           </div>
-          <figure class="hero-visual">
-            <img
-              src="{{ site.baseurl }}/assets/screenshots/extension.png"
-              alt="The extension popup showing hide and highlight controls for viewed LinkedIn jobs"
-              width="357"
-              height="435"
-            />
-            <figcaption>Extension popup — hide, highlight, keywords &amp; scroll guard</figcaption>
-          </figure>
+          <img
+            class="hero-visual"
+            src="{{ site.image }}"
+            alt="Skip the jobs you’ve seen. LinkedIn Hide Viewed Jobs with color-coded job cards."
+            width="1672"
+            height="941"
+            fetchpriority="high"
+          />
         </div>
       </section>
 

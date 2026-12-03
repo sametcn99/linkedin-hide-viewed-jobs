@@ -2,7 +2,11 @@
 
 A browser extension that hides or highlights job postings you have already viewed on LinkedIn.
 
-![Extension popup](https://raw.githubusercontent.com/sametcn99/linkedin-hide-viewed-jobs/refs/heads/master/assets/screenshots/extension.png)
+<!-- marketing-cover -->
+
+![Skip the jobs you’ve seen. LinkedIn Hide Viewed Jobs with color-coded job cards.](assets/marketing/linkedin-hide-viewed-jobs-cover.jpg)
+
+<!-- marketing-cover -->
 
 <!-- screenshot-gallery -->
 
@@ -28,6 +32,10 @@ A browser extension that hides or highlights job postings you have already viewe
 - JSON import and export for settings.
 - Persistent popup window bounds.
 - Built-in update checks against GitHub Releases.
+
+## Extension settings
+
+![Extension settings for hiding and highlighting job cards](assets/screenshots/extension.png)
 
 ## Download
 
